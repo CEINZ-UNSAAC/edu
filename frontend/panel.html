@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es" data-tema="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEINZ Educación · Panel</title>
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+  <div class="panel-layout">
+    <aside class="panel-lateral">
+      <div class="panel-logotipo">
+        <div class="panel-logotipo-caja" aria-hidden="true">
+          <img class="panel-logo-img panel-logo-img--claro" src="assets/img/CEINZ.png" alt="">
+          <img class="panel-logo-img panel-logo-img--oscuro" src="assets/img/CEINZ_blanco.png" alt="">
+        </div>
+        <div class="panel-logotipo-texto">
+          <span class="panel-logotipo-nombre">CEINZ</span>
+          <span class="panel-logotipo-anyo">Educación</span>
+        </div>
+      </div>
+      <nav class="panel-nav" aria-label="Secciones del panel">
+        <button class="nav-item activo" type="button" data-seccion="inicio">Inicio</button>
+        <button class="nav-item" type="button" data-seccion="materiales">Materiales</button>
+        <button class="nav-item" type="button" data-seccion="documentos">Documentos</button>
+        <button class="nav-item" type="button" data-seccion="enlaces">Enlaces</button>
+        <button class="nav-item" type="button" data-seccion="galeria">Galería</button>
+        <button class="nav-item" type="button" data-seccion="catalogo">Catálogo (insectos)</button>
+      </nav>
+      <div class="panel-pie-lateral">
+        <div class="panel-usuario">
+          <span class="panel-usuario-nombre" id="panelUsuarioNombre">Sesión local</span>
+          <span class="panel-usuario-rol" id="panelUsuarioRol">Sin autenticación real</span>
+        </div>
+        <a class="btn-secundario btn-chico" href="index.html">Volver al inicio</a>
+      </div>
+    </aside>
+
+    <main class="panel-contenido" id="panelContenido">
+      <div class="panel-cabecera">
+        <div class="panel-cabecera-acciones">
+          <span class="panel-etiqueta-modo">Modo beta (sin backend conectado en esta UI)</span>
+          <button class="btn-tema" type="button" id="btnTema" aria-pressed="false">Modo oscuro</button>
+        </div>
+      </div>
+
+      <section class="seccion-panel" id="sec-inicio" data-seccion-panel="inicio">
+        <h1 class="seccion-titulo">Inicio</h1>
+        <p class="seccion-sub">Resumen general del gestor CEINZ Educación (estructura visual; datos de ejemplo).</p>
+        <div class="tarjetas-resumen">
+          <div class="tarjeta-resumen"><div class="numero">—</div><div class="etiqueta">Materiales</div></div>
+          <div class="tarjeta-resumen"><div class="numero">—</div><div class="etiqueta">Documentos</div></div>
+          <div class="tarjeta-resumen"><div class="numero">—</div><div class="etiqueta">Enlaces</div></div>
+          <div class="tarjeta-resumen"><div class="numero">—</div><div class="etiqueta">Galería</div></div>
+        </div>
+        <div class="bloque-resumen bloque-aprobado">
+          <div class="bloque-cabecera"><span class="bloque-titulo">Estado beta</span></div>
+          <div class="bloque-cuerpo">
+            <p class="bloque-sub">Frontend navegable en 6 secciones. Datos de ejemplo (mock) salvo integración explícita. Backend Apps Script pendiente de conexión real para módulos no implementados.</p>
+            <p class="bloque-sub">Enlaces: módulo en backend existe en repo, pero requiere sesión real (no disponible aún).</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-materiales" data-seccion-panel="materiales">
+        <h1 class="seccion-titulo">Materiales</h1>
+        <p class="seccion-sub">Gestión de materiales educativos. Interfaz preparada (mock); operaciones reales pendientes.</p>
+        <div id="matRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-documentos" data-seccion-panel="documentos">
+        <h1 class="seccion-titulo">Documentos</h1>
+        <p class="seccion-sub">Documentos y archivos de referencia. Interfaz preparada (mock); integración real pendiente.</p>
+        <div id="docRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-enlaces" data-seccion-panel="enlaces">
+        <h1 class="seccion-titulo">Enlaces</h1>
+        <p class="seccion-sub">Enlaces externos con importancia. Interfaz mock; <code>links.*</code> en backend requiere sesión real (aún no disponible).</p>
+        <div id="enlRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-galeria" data-seccion-panel="galeria">
+        <h1 class="seccion-titulo">Galería</h1>
+        <p class="seccion-sub">Imágenes y recursos visuales (mock). Carga/almacenamiento real pendiente.</p>
+        <div id="galRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-catalogo" data-seccion-panel="catalogo">
+        <h1 class="seccion-titulo">Catálogo (insectos)</h1>
+        <p class="seccion-sub">Catálogo base de insectos (mock). Modelo y backend pendientes.</p>
+        <div id="catRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/materiales.js"></script>
+  <script src="js/documentos.js"></script>
+  <script src="js/enlaces.js"></script>
+  <script src="js/galeria.js"></script>
+  <script src="js/catalogo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
