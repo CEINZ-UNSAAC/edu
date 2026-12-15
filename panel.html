@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es" data-tema="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEINZ Educación · Panel</title>
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+  <div class="panel-layout">
+    <aside class="panel-lateral">
+      <div class="panel-logotipo">
+        <div class="panel-logotipo-caja" aria-hidden="true">
+          <img class="panel-logo-img panel-logo-img--claro" src="assets/img/CEINZ.png" alt="">
+          <img class="panel-logo-img panel-logo-img--oscuro" src="assets/img/CEINZ_blanco.png" alt="">
+        </div>
+        <div class="panel-logotipo-texto">
+          <span class="panel-logotipo-nombre">CEINZ</span>
+          <span class="panel-logotipo-anyo">Educación</span>
+        </div>
+      </div>
+      <nav class="panel-nav" aria-label="Secciones del panel">
+        <button class="nav-item activo" type="button" data-seccion="inicio">Inicio</button>
+        <button class="nav-item" type="button" data-seccion="materiales">Materiales</button>
+        <button class="nav-item" type="button" data-seccion="documentos">Documentos</button>
+        <button class="nav-item" type="button" data-seccion="enlaces">Enlaces</button>
+        <button class="nav-item" type="button" data-seccion="galeria">Galería</button>
+        <button class="nav-item" type="button" data-seccion="catalogo">Catálogo (insectos)</button>
+      </nav>
+      <div class="panel-pie-lateral">
+        <div class="panel-usuario">
+          <span class="panel-usuario-nombre" id="panelUsuarioNombre">Usuario demo</span>
+          <span class="panel-usuario-rol" id="panelUsuarioRol">Acceso de demostración (no real)</span>
+        </div>
+        <button class="btn-secundario btn-chico" type="button" id="btnCerrarSesion">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="panel-contenido" id="panelContenido">
+      <div class="panel-cabecera">
+        <div class="panel-cabecera-acciones">
+          <span class="panel-etiqueta-modo" id="estadoApi">Beta visual · datos de demostración</span>
+          <button class="btn-tema" type="button" id="btnTema" aria-pressed="false">Modo oscuro</button>
+        </div>
+      </div>
+
+      <section class="seccion-panel" id="sec-inicio" data-seccion-panel="inicio">
+        <div class="hero-inicio">
+          <div class="hero-inicio-bg" aria-hidden="true"></div>
+          <div class="hero-inicio-overlay">
+            <span class="hero-kicker">Centro de Estudios de Insectos · CEINZ</span>
+            <h1 class="hero-titulo">Educación científica para comprender la biodiversidad</h1>
+            <p class="hero-texto">Plataforma institucional para organizar materiales educativos, documentos, enlaces, galería y catálogo entomológico. Versión beta visual para presentación.</p>
+            <div class="hero-meta">
+              <span class="hero-pill">6 módulos</span>
+              <span class="hero-pill">Beta visual</span>
+              <span class="hero-pill">Datos de demostración</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="seccion-encabezado">
+          <div>
+            <h2 class="seccion-titulo" style="font-size:18px;margin-bottom:4px;">Resumen del panel</h2>
+            <p class="seccion-sub" style="margin-bottom:0;">Vista general (valores de demostración).</p>
+          </div>
+          <span class="etiqueta-demo seccion-badge-demo">Demostración</span>
+        </div>
+
+        <div class="tarjetas-resumen">
+          <div class="tarjeta-resumen"><div class="numero">12</div><div class="etiqueta">Materiales</div></div>
+          <div class="tarjeta-resumen"><div class="numero">8</div><div class="etiqueta">Documentos</div></div>
+          <div class="tarjeta-resumen"><div class="numero">15</div><div class="etiqueta">Enlaces</div></div>
+          <div class="tarjeta-resumen"><div class="numero">24</div><div class="etiqueta">Registros en galería</div></div>
+        </div>
+        <div class="bloque-resumen bloque-aprobado">
+          <div class="bloque-cabecera"><span class="bloque-titulo">Estado de esta beta</span></div>
+          <div class="bloque-cuerpo">
+            <p class="bloque-sub"><strong>Operativo (local):</strong> navegación, tema claro/oscuro, recorrido por los 6 módulos, vista de fichas y galería de demostración.</p>
+            <p class="bloque-sub"><strong>Simulado:</strong> datos, búsquedas, formularios y acciones (no guardan en backend).</p>
+            <p class="bloque-sub"><strong>Pendiente:</strong> autenticación real, conexión operativa a Apps Script para operaciones protegidas y persistencia real.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-materiales" data-seccion-panel="materiales">
+        <div class="section-hero">
+          <div class="section-hero-bg" aria-hidden="true"></div>
+          <div class="section-hero-inner">
+            <span class="hero-kicker">Recursos educativos</span>
+            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Materiales</h1>
+            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fichas, guías y recursos para actividades de educación ambiental y entomología.</p>
+          </div>
+        </div>
+        <div id="matRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-documentos" data-seccion-panel="documentos">
+        <div class="section-hero">
+          <div class="section-hero-bg" aria-hidden="true"></div>
+          <div class="section-hero-inner">
+            <span class="hero-kicker">Repositorio</span>
+            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Documentos</h1>
+            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Documentos institucionales y de referencia para el trabajo educativo.</p>
+          </div>
+        </div>
+        <div id="docRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-enlaces" data-seccion-panel="enlaces">
+        <div class="section-hero">
+          <div class="section-hero-bg" aria-hidden="true"></div>
+          <div class="section-hero-inner">
+            <span class="hero-kicker">Recursos externos</span>
+            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Enlaces</h1>
+            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fuentes y plataformas de interés, organizadas por importancia.</p>
+          </div>
+        </div>
+        <div id="enlRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-galeria" data-seccion-panel="galeria">
+        <div class="section-hero">
+          <div class="section-hero-bg" aria-hidden="true"></div>
+          <div class="section-hero-inner">
+            <span class="hero-kicker">Registro visual</span>
+            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Galería</h1>
+            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fotografía de campo y referencia visual para divulgación y educación.</p>
+          </div>
+        </div>
+        <div id="galRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+
+      <section class="seccion-panel oculto" id="sec-catalogo" data-seccion-panel="catalogo">
+        <div class="section-hero">
+          <div class="section-hero-bg" aria-hidden="true"></div>
+          <div class="section-hero-inner">
+            <span class="hero-kicker">Entomología</span>
+            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Catálogo (insectos)</h1>
+            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fichas de referencia para apoyar materiales, actividades y observación.</p>
+          </div>
+        </div>
+        <div id="catRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-img-overlay" id="modalImagen" aria-hidden="true">
+    <div class="modal-img-contenido" role="dialog" aria-modal="true" aria-label="Vista de imagen">
+      <img id="modalImagenImg" src="" alt="">
+      <div class="modal-img-pie">
+        <div>
+          <div class="modal-img-titulo" id="modalImagenTitulo"></div>
+          <div class="modal-img-meta" id="modalImagenMeta"></div>
+        </div>
+        <button type="button" class="btn-secundario btn-chico" data-modal-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/demo-auth.js"></script>
+  <script>if(window.CEINZDemoAuth){window.CEINZDemoAuth.requireAuth();}</script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/materiales.js"></script>
+  <script src="js/documentos.js"></script>
+  <script src="js/enlaces.js"></script>
+  <script src="js/galeria.js"></script>
+  <script src="js/catalogo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
