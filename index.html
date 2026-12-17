@@ -25,14 +25,47 @@
     <h1 class="login-titulo" id="loginTitulo">Panel de gestión</h1>
     <p class="login-sub">Acceso al gestor de materiales, documentos, enlaces, galería y catálogo (insectos).</p>
 
-    <div class="alerta alerta-ok" role="status">
-      Esta interfaz está en preparación. La autenticación real se definirá cuando el backend esté listo (Apps Script). Por ahora puedes entrar al panel de estructura.
+    <div id="loginMsg" class="alerta alerta-ok" role="status">
+      Acceso con credenciales. Ingresa tu usuario para continuar.
     </div>
 
-    <a class="btn-primario btn-ancho login-ir" href="panel.html">Entrar al panel</a>
+    <form id="loginForm" class="login-form" novalidate>
+      <label class="campo">
+        <span>Usuario</span>
+        <input id="loginUser" name="usuario" type="text" autocomplete="username" required>
+      </label>
+      <label class="campo">
+        <span>Contraseña</span>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="loginError" class="alerta alerta-error oculto" role="alert"></p>
+      <button id="loginBtn" class="btn-primario btn-ancho" type="submit">Entrar</button>
+    </form>
 
-    <p class="login-nota">Frontend público. Integración con backend privado pendiente.</p>
+    <p class="login-nota">Las credenciales se validan contra el backend. No se almacenan en el repo.</p>
   </main>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    (function(){
+      var form = document.getElementById('loginForm');
+      var err = document.getElementById('loginError');
+      var btn = document.getElementById('loginBtn');
+      function showError(msg){ err.textContent = msg; err.classList.remove('oculto'); }
+      function clearError(){ err.textContent=''; err.classList.add('oculto'); }
+      window.CEINZAuth && window.CEINZAuth.requireSession({redirectToLogin:false}).then(function(user){ if(user) window.CEINZAuth.goPanel(); });
+      form.addEventListener('submit', async function(ev){
+        ev.preventDefault(); clearError();
+        var u = document.getElementById('loginUser').value.trim();
+        var p = document.getElementById('loginPass').value;
+        if(!u || !p){ showError('Ingresa usuario y contraseña.'); return; }
+        btn.disabled = true; btn.textContent = 'Entrando...';
+        try { await window.CEINZAuth.login(u,p); window.CEINZAuth.goPanel(); }
+        catch(e){ showError((e && e.message) || 'No se pudo iniciar sesión.'); btn.disabled=false; btn.textContent='Entrar'; }
+      });
+    })();
+  </script>
 </body>
 </html>
