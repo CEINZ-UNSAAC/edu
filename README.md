@@ -1,77 +1,49 @@
-# CEINZ Educacion (Proyecto 10)
+# frontend/ (publico)
 
-Repositorio del sistema **CEINZ Educacion** (gestor/admin) en desarrollo. Este proyecto se construye de forma modular y documentada para que pueda continuar cualquier persona/equipo leyendo el repositorio y su documentacion (independiente de proveedores de IA).
+Codigo de interfaz (HTML/CSS/JS) publico. No colocar logica propietaria del backend ni secretos.
 
-> Nota: `tarea.md` contiene la guia/rol general del proyecto (arquitecto coordinador + integracion con Claude para backend `.gs`). Este `README.md` es el punto de entrada operativo del repo.
+## Identidad visual (monocroma)
+- Paleta exclusiva: **negro puro (#000000)**, **blanco puro (#FFFFFF)** y **transparencias/opacidades** (sin otros colores/acentos, sin degradados decorativos).
+- Modos **claro** y **oscuro** mediante `data-tema` en `<html>` (`claro` / `oscuro`). Preferencia inicial: valor guardado en `localStorage` (`ceinz_tema`) o `prefers-color-scheme`, por defecto claro.
+- Toggle de tema en el panel (`Modo oscuro` / `Modo claro`). El login aplica el mismo tema al cargar `js/app.js`.
+- Logotipo: marca textual "CEINZ" + isotipo **SVG monocromo** embebido (usa `currentColor`), preparado para fondos claros y oscuros.
 
-## Alcance actual (prioridad)
-- **Prioridad ahora**: organizar el repositorio, integrar y verificar **CEINZ Core v0.2 (fase 1)**.
-- **No iniciar por ahora** (hasta validar la base): fase 2 permisos, fase 3 autenticacion, modulos funcionales de Educacion, maqueta UI, despliegues de produccion.
+## Estructura actual
+- `index.html`: portada/acceso informativo (enlace al panel). Sin autenticacion real.
+- `panel.html`: panel con navegacion lateral y las siete secciones: **Inicio, Materiales, Documentos, Enlaces, Galería, Catálogo (insectos), Credenciales**.
+- `css/base.css`: variables y componentes base monocromos (botones, campos, tablas, alertas).
+- `css/login.css`, `css/panel.css`: estilos por vista; responsive (lateral colapsa en pantallas estrechas).
+- `js/config.js`: `window.CEINZ_CONFIG` (`apiUrl`, `materialesDataMode`). Sin secretos.
+- `js/api.js`: adaptador `window.CEINZApi.llamar(action, payload, opts)` para contrato `api({v, action, token?, payload?})` (HtmlService `google.script.run.api` o `apiUrl` POST `text/plain`). Si no hay backend, rechaza con error claro.
+- `js/materiales.js`: UI Materiales con **mock** (listado/detalle/formulario simulados).
+- `js/documentos.js` (v0.2: listar/buscar/filtrar/ordenar/CRUD/archivar en memoria), `js/materiales.js` (v0.2), `js/enlaces.js`, `js/galeria.js`, `js/catalogo.js`: UIs **mock/visuales** por sección (sin llamadas reales a backend). La galería **no muestra fotografías**: usa tarjetas decorativas; las imágenes de insectos son solo adorno de fondos.
+- `js/credenciales.js`: carnets digitales **demo** (anverso/reverso, filtros, crear/editar, suspender/reactivar/revocar, copiar código e imprimir/PDF). Sin persistencia; QR ilustrativo no verificable. Ver `../docs/credenciales.md`.
+- `js/app.js`: tema, navegación e inicialización de la UI al entrar a cada sección.
 
-## Principios y reglas clave
-- No modificar `Projects/05_EXPOBIO/*`.
-- No sobrescribir archivos desarrollados por Claude sin revisar sus cambios primero.
-- Todo debe quedar documentado en el repo (nada depende de conversaciones).
-- Usar Git para historial y reversiones.
-- **Frontend HTML/CSS/JS es publico**; **backend propietario `.gs` es privado**.
-- La sincronizacion con **clasp** debe excluir archivos privados del repo publico/sincronizacion.
-- Arquitectura modular, bajo acoplamiento. Evitar archivos monoliticos.
-- Decisiones reversibles pueden tomarse y documentarse; cambios de stack, contratos fundamentales del Core, dependencias/servicios externos importantes, decisiones de seguridad, publicar/desplegar o sobrescribir implementaciones de Claude requieren **consulta/aprobacion** (ver `PROJECT_STATUS.md`).
+## Estado beta (presentación)
+- **Operativo (local, sin backend):** navegación entre 7 módulos, tema claro/oscuro, diseño responsive, hero institucional en Inicio, galería **sin fotos** (tarjetas decorativas), catálogo con tarjetas/filtro (demo), Materiales v0.2 y Documentos v0.2 con flujo UI simulado, Enlaces con búsqueda/filtros y Credenciales con carnet anverso/reverso y acciones en memoria.
+- **Datos:** todos los contenidos mostrados son **demostración/mock** (etiquetados en UI). No hay persistencia ni guardado real.
+- **Conectado a backend:** solo el adaptador `js/api.js` está preparado (HtmlService `google.script.run.api` o `apiUrl`); **ninguna operación real de negocio** se ejecuta desde esta beta. `core.ping` puede probarse manualmente si hay backend disponible.
+- **Pendiente:** autenticación real, operaciones protegidas (dependen de sesión real), conexión real de Materiales/Documentos/Galería/Catálogo, contrato backend de Credenciales (emisión/estados/verificación), subida/Drive, despliegue aprobado.
 
-## Estructura del repositorio (objetivo)
-Esta estructura es la base que se mantiene y expande:
+## Problemas/limitaciones conocidas
+- `sessionResolve_()` es stub en backend: acciones no públicas no funcionarán hasta sesión real.
+- Las imágenes de insectos **no se usan en la galería**: solo son adorno de fondos/hero (`assets/img/section-bg.jpg`, `hero-panel.jpg`, `bg-login.jpg`). Los originales permanecen en `material_imagenes/`; las copias optimizadas están en `frontend/assets/img/`.
+- En HtmlService (carpeta `frontend-apps-script/`) las imágenes locales no se sirven automáticamente; requiere estrategia de Drive/URLs o versión sin imágenes (ver `frontend-apps-script/README.md`).
 
-```
-.
-├── README.md
-├── PROJECT_STATUS.md
-├── tarea.md
-├── docs/
-│   ├── arquitectura.md
-│   ├── modelo_datos.md
-│   ├── flujos.md
-│   ├── decisiones.md
-│   ├── contratos_core.md
-│   ├── entregas_claude.md
-│   ├── seguridad_publicacion.md
-│   ├── credenciales.md       (carnets digitales, beta demo)
-│   └── repositorios.md       (qué es cada copia del proyecto)
-├── claude/
-│   └── incoming/
-│       └── core-v0.2/
-│           └── ceinz-core-v0.2.zip   (colocado manualmente por ti)
-├── frontend/           (publico: HTML/CSS/JS)
-│   ├── assets/
-│   ├── css/
-│   ├── js/
-│   └── pages/          (o index.html/panel.html segun se defina)
-├── backend/            (PRIVADO: .gs, Apps Script). No publicar tal cual en remoto publico si contiene logica propietaria.
-│   ├── src/            (archivos .gs/.js de Apps Script)
-│   └── appsscript.json (si aplica)
-├── tests/              (scripts/checklists de pruebas; sin secretos)
-├── tools/              (scripts de apoyo locales; sin secretos)
-└── .gitignore
-```
+## Datos mock vs reales (Materiales)
+- **Mock (actual)**: lista en memoria desde `CEINZ_MOCK_MATERIALES` / `materiales.js`. Busqueda y vistas funcionan solo en cliente.
+- **Reales (futuro)**: cuando existan acciones en Apps Script (ej. `materiales.list`), integrar llamando a `CEINZApi.llamar(...)` y reemplazar la carga en `materiales.js` (manteniendo esta separacion). No se inventan endpoints.
 
-> La carpeta `claude/` es el espacio de intercambio con Claude. Claude puede incluir su propio `README.md` dentro de entregas o subcarpetas; no se duplica aqui.
+## Integracion con backend (resumen)
+- Backend propietario en `../backend/` (Apps Script). Este frontend es separado y publico.
+- Contrato esperado del backend: respuestas `{ ok, data?, error?, meta? }` segun Core. Autenticacion/sesion: pendiente de definir (no implementada aqui).
 
-## Flujo de trabajo (resumen)
-- **Yo (Big Pickle)**: arquitectura, estructura, docs generales, integracion del codigo entregado por Claude (traslado manual), pruebas de compatibilidad, mantenimiento de `PROJECT_STATUS.md`.
-- **Claude**: backend `.gs` y modulos especializados, documentacion tecnica (MD), contratos/pruebas; entrega archivos completos con rutas.
-- **Tu (coordinador)**: mover entregas de Claude al repo, aprobar decisiones importantes y despliegues.
+## Probar localmente
+1. Abrir `index.html` o `panel.html` directamente en el navegador (**file://**) suele funcionar para la UI; algunas políticas de navegador pueden limitar `fetch` si usaras `apiUrl` con orígenes mixtos, pero **no es necesario** para el modo mock.
+2. Recomendado: servir la carpeta `frontend/` con un servidor estático, por ejemplo:
+   - `python3 -m http.server 8000` desde `Projects/10_CEINZ_Educacion/frontend` y abrir `http://localhost:8000/panel.html`
+3. En el panel: cambiar tema con el botón, navegar entre secciones. En **Materiales**: buscar, abrir un ejemplo, **Editar** o **Nuevo material** (solo simulación; muestra mensaje de que no hay guardado real).
 
-## Seguridad y publicacion (regla)
-- Mantener separacion estricta: `frontend/` publico, `backend/` privado.
-- No asumir que `.gitignore` protege secretos; se requiere estrategia adicional (incluyendo `.claspignore` y revision manual antes de push/deploy).
-- Detalles: ver `docs/seguridad_publicacion.md`.
-
-## Como continuar (siguiente paso inmediato)
-1. Colocar el ZIP en `claude/incoming/core-v0.2/ceinz-core-v0.2.zip`.
-2. Auditar e integrar Core v0.2 (fase 1): ver `PROJECT_STATUS.md` y `docs/entregas_claude.md`.
-3. Ejecutar pruebas indicadas por Claude (`ceinzSetup`, `ceinzRunTests`) en entorno Apps Script y documentar resultados.
-
-## Modulo Credenciales (beta)
-El panel incluye **Credenciales** (carnets digitales anverso/reverso, filtros, CRUD y estados solo en memoria, QR ilustrativo). Fue integrado desde la copia publica `Projects/CEINZ_Educacion_Web/`; **no es operativo** (sin backend ni datos reales). Detalles: `docs/credenciales.md`. Aclaracion sobre las copias: `docs/repositorios.md`.
-
-## Estado
-Ver `PROJECT_STATUS.md`.
+## Lo que NO esta aqui
+- Autenticacion real, llamadas reales a Materiales (sin acciones backend definidas), ni cambios en backend/Core/Authz/Enlaces/EXPOBIO.
