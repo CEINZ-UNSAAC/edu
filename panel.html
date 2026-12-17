@@ -31,6 +31,7 @@
         <button class="nav-item" type="button" data-seccion="enlaces">Enlaces</button>
         <button class="nav-item" type="button" data-seccion="galeria">Galería</button>
         <button class="nav-item" type="button" data-seccion="catalogo">Catálogo (insectos)</button>
+        <button class="nav-item" type="button" data-seccion="credenciales">Credenciales</button>
       </nav>
       <div class="panel-pie-lateral">
         <div class="panel-usuario">
@@ -45,6 +46,7 @@
       <div class="panel-cabecera">
         <div class="panel-cabecera-acciones">
           <span class="panel-etiqueta-modo" id="estadoApi">Beta visual · datos de demostración</span>
+          <a class="btn-secundario btn-chico" href="fire-demo/index.html" style="text-decoration:none;">Demo FIRE (cuentas/materiales)</a>
           <button class="btn-tema" type="button" id="btnTema" aria-pressed="false">Modo oscuro</button>
         </div>
       </div>
@@ -77,6 +79,7 @@
           <div class="tarjeta-resumen"><div class="numero">8</div><div class="etiqueta">Documentos</div></div>
           <div class="tarjeta-resumen"><div class="numero">15</div><div class="etiqueta">Enlaces</div></div>
           <div class="tarjeta-resumen"><div class="numero">24</div><div class="etiqueta">Registros en galería</div></div>
+          <div class="tarjeta-resumen"><div class="numero">6</div><div class="etiqueta">Credenciales (demo)</div></div>
         </div>
         <div class="bloque-resumen bloque-aprobado">
           <div class="bloque-cabecera"><span class="bloque-titulo">Estado de esta beta</span></div>
@@ -147,6 +150,18 @@
         </div>
         <div id="catRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
       </section>
+
+      <section class="seccion-panel oculto" id="sec-credenciales" data-seccion-panel="credenciales">
+        <div class="section-hero section-hero--cred">
+          <div class="section-hero-bg" aria-hidden="true"></div>
+          <div class="section-hero-inner">
+            <span class="hero-kicker">Identidad institucional</span>
+            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Credenciales</h1>
+            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Carnets digitales de demostración para integrantes del proyecto CEINZ Educación.</p>
+          </div>
+        </div>
+        <div id="credRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
     </main>
   </div>
 
@@ -172,6 +187,7 @@
   <script src="js/enlaces.js"></script>
   <script src="js/galeria.js"></script>
   <script src="js/catalogo.js"></script>
+  <script src="js/credenciales.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

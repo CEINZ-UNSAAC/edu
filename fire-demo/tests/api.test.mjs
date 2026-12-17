@@ -1,0 +1,23 @@
+// Ejecutar: node tests/api.test.mjs  (prueba el adaptador simulado, sin DOM)
+import {api,ApiError} from '../js/core/mock-adapter.js';
+import assert from 'node:assert/strict';
+const rej=async(p,code)=>{try{await p}catch(e){assert.equal(e.code,code);return}assert.fail('esperaba '+code)};
+await rej(api.listAccounts(),'SESSION_EXPIRED');
+await rej(api.login('admin.demo',''),'BAD_CREDENTIALS');
+let r=await api.login('nuevo.demo','x');assert.equal(r.mustChangePassword,true);
+await rej(api.changeInitialPassword('corta'),'WEAK_PASSWORD');
+await rej(api.listAccounts(),'FORBIDDEN');
+await api.changeInitialPassword('una-clave-larga-1');
+await api.login('admin.demo','x');
+assert.equal((await api.listAccounts({role:'VOLUNTARIO'})).length,2);
+assert.equal((await api.listAccounts({q:'susp'})).length,1);
+const a=await api.createAccount({username:'t.demo',displayName:'T',role:'MIEMBRO'});assert.equal(a.mustChangePassword,true);
+await rej(api.createAccount({username:'t.demo',displayName:'T'}),'DUPLICATE');
+await api.setAccountStatus(a.id,'SUSPENDIDA');assert.equal((await api.getAccount(a.id)).status,'SUSPENDIDA');
+await rej(api.setAccountStatus('a1','SUSPENDIDA'),'FORBIDDEN');
+assert.ok((await api.listAudit(a.id)).length>=2);
+const m=await api.saveMaterial(null,{title:'T',tags:[],type:'OTRO'},{name:'a.txt',size:10});
+await rej(api.saveMaterial(null,{title:'T'},{name:'b',size:11e6}),'FILE_TOO_LARGE');
+await api.setMaterialArchived(m.id,true);assert.equal((await api.listMaterials({status:'ARCHIVADO'})).length,2);
+api._expireSession();await rej(api.listMaterials(),'SESSION_EXPIRED');
+console.log('OK: pruebas del adaptador superadas');
