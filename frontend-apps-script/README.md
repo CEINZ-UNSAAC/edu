@@ -6,13 +6,14 @@ Esta carpeta es una **adaptación separada** del frontend (`../frontend/`) para 
 - `Code.gs`: `doGet()`, `include()`, `ceinzApi(request)` (proxy a `api(request)` del backend si existe).
 - `Index.html`: página principal (panel). Incluye parciales CSS/JS vía `<?!= include('...') ?>`.
 - `CssBase.html`, `CssLogin.html`, `CssPanel.html`: CSS incrustado.
-- `JsConfig.html`, `JsApi.html`, `JsApp.html`, `JsMateriales.html`, `JsDocumentos.html`, `JsEnlaces.html`, `JsGaleria.html`, `JsCatalogo.html`: JS incrustado.
+- `JsConfig.html`, `JsApi.html`, `JsApp.html`, `JsMateriales.html`, `JsDocumentos.html`, `JsEnlaces.html`, `JsGaleria.html`, `JsCatalogo.html`, `JsCredenciales.html`: JS incrustado (Copias de `../frontend/js/`; si cambia el original, replicar aquí).
 
 ## Recursos (imágenes/logo/fondo)
 - Las imágenes en `../frontend/assets/img/` **no se suben automáticamente** a Apps Script como archivos binarios en esta estructura. Opciones:
   1. **Recomendada para beta:** no usar fondo/logo como archivos en Apps Script; mantener versión monocroma (sin imagen de fondo) para la prueba, o
   2. Subir imágenes a **Google Drive** (carpeta restringida) y referenciarlas por URL pública controlada en los parciales HTML/CSS (requiere ajustes manuales).
 - `frontend/assets/img/bg-login.jpg`, `CEINZ.png`, `CEINZ_blanco.png`, `favicon.png` son copias optimizadas en el repo (orígenes en `material_imagenes/` intactos). Para una beta HtmlService sin Drive, puedes omitir el fondo y usar solo estilos actuales.
+- El módulo **Credenciales** referencia `assets/img/CEINZ.png` y `CEINZ_blanco.png` dentro del carnet; en HtmlService esas rutas no se sirven solas. Mientras no se defina Drive/URLs, el carnet puede mostrar el logo roto (el resto de la UI sigue funcionando). Ver `../docs/credenciales.md`.
 
 ## Cómo usar (manual, sin clasp push automático)
 1. En el proyecto Apps Script, crea/pega `Code.gs` y todos los archivos `.html` de esta carpeta (mismo nombre).

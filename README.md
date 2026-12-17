@@ -33,7 +33,9 @@ Esta estructura es la base que se mantiene y expande:
 │   ├── decisiones.md
 │   ├── contratos_core.md
 │   ├── entregas_claude.md
-│   └── seguridad_publicacion.md
+│   ├── seguridad_publicacion.md
+│   ├── credenciales.md       (carnets digitales, beta demo)
+│   └── repositorios.md       (qué es cada copia del proyecto)
 ├── claude/
 │   └── incoming/
 │       └── core-v0.2/
@@ -67,6 +69,9 @@ Esta estructura es la base que se mantiene y expande:
 1. Colocar el ZIP en `claude/incoming/core-v0.2/ceinz-core-v0.2.zip`.
 2. Auditar e integrar Core v0.2 (fase 1): ver `PROJECT_STATUS.md` y `docs/entregas_claude.md`.
 3. Ejecutar pruebas indicadas por Claude (`ceinzSetup`, `ceinzRunTests`) en entorno Apps Script y documentar resultados.
+
+## Modulo Credenciales (beta)
+El panel incluye **Credenciales** (carnets digitales anverso/reverso, filtros, CRUD y estados solo en memoria, QR ilustrativo). Fue integrado desde la copia publica `Projects/CEINZ_Educacion_Web/`; **no es operativo** (sin backend ni datos reales). Detalles: `docs/credenciales.md`. Aclaracion sobre las copias: `docs/repositorios.md`.
 
 ## Estado
 Ver `PROJECT_STATUS.md`.

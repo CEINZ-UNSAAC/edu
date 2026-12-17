@@ -58,6 +58,9 @@
     if (id === 'catalogo' && window.CEINZCatalogoUI && typeof window.CEINZCatalogoUI.init === 'function') {
       window.CEINZCatalogoUI.init();
     }
+    if (id === 'credenciales' && window.CEINZCredencialesUI && typeof window.CEINZCredencialesUI.init === 'function') {
+      window.CEINZCredencialesUI.init();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {

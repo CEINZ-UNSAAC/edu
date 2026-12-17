@@ -31,6 +31,7 @@
         <button class="nav-item" type="button" data-seccion="enlaces">Enlaces</button>
         <button class="nav-item" type="button" data-seccion="galeria">Galería</button>
         <button class="nav-item" type="button" data-seccion="catalogo">Catálogo (insectos)</button>
+        <button class="nav-item" type="button" data-seccion="credenciales">Credenciales</button>
       </nav>
       <div class="panel-pie-lateral">
         <div class="panel-usuario">
@@ -61,7 +62,7 @@
         <div class="bloque-resumen bloque-aprobado">
           <div class="bloque-cabecera"><span class="bloque-titulo">Estado</span></div>
           <div class="bloque-cuerpo">
-            <p class="bloque-sub"><strong>Visual/mock:</strong> Materiales, Documentos, Enlaces, Galería, Catálogo (sin persistencia real).</p>
+            <p class="bloque-sub"><strong>Visual/mock:</strong> Materiales, Documentos, Enlaces, Galería, Catálogo y Credenciales (sin persistencia real; QR ilustrativo).</p>
             <p class="bloque-sub"><strong>Backend:</strong> <code>core.ping</code> público puede probarse vía <code>google.script.run.ceinzApi</code>. Acciones no públicas requieren sesión real (stub) — no funcionarán.</p>
           </div>
         </div>
@@ -96,6 +97,12 @@
         <p class="seccion-sub">Mock.</p>
         <div id="catRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
       </section>
+
+      <section class="seccion-panel oculto" id="sec-credenciales" data-seccion-panel="credenciales">
+        <h1 class="seccion-titulo">Credenciales</h1>
+        <p class="seccion-sub">Carnets digitales de demostración. Sin persistencia; QR ilustrativo (no verificable). En Apps Script las rutas de logo locales no se sirven automáticamente.</p>
+        <div id="credRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
+      </section>
     </main>
   </div>
 
@@ -106,6 +113,7 @@
   <script><?!= include('JsEnlaces') ?></script>
   <script><?!= include('JsGaleria') ?></script>
   <script><?!= include('JsCatalogo') ?></script>
+  <script><?!= include('JsCredenciales') ?></script>
   <script><?!= include('JsApp') ?></script>
 </body>
 </html>

@@ -1,1 +1,51 @@
-/**\n * UI Galería (solo interfaz; sin operaciones reales).\n */\n(function () {\n  'use strict';\n\n  window.CEINZ_MOCK_GALERIA = window.CEINZ_MOCK_GALERIA || [\n    { id: 'g-ej-1', titulo: 'Imagen de referencia (ejemplo)', nota: 'Mock' }\n  ];\n\n  function escaparHtml(s) {\n    return String(s == null ? '' : s)\n      .replace(/&/g, '&amp;')\n      .replace(/</g, '&lt;')\n      .replace(/>/g, '&gt;')\n      .replace(/\"/g, '&quot;');\n  }\n\n  function render() {\n    var root = document.getElementById('galRoot');\n    if (!root) return;\n    var items = window.CEINZ_MOCK_GALERIA || [];\n    var cards = '';\n    if (items.length === 0) {\n      cards = '<p class=\"bloque-sub\">No hay elementos. (mock vacío)</p>';\n    } else {\n      cards = '<div class=\"galeria-grid\">' + items.map(function (g) {\n        return '<div class=\"galeria-card\"><div class=\"galeria-card-titulo\">' + escaparHtml(g.titulo) + '</div><div class=\"nota-ui\">' + escaparHtml(g.nota || '') + '</div></div>';\n      }).join('') + '</div>';\n    }\n    root.innerHTML =\n      '<div class=\"materiales-toolbar\">' +\n        '<button class=\"btn-primario\" type=\"button\" id=\"galNuevo\">Agregar imagen (simulado)</button>' +\n      '</div>' +\n      '<div class=\"galeria-vacia\" style=\"text-align:left\">' + cards +\n        '<p class=\"nota-ui\" style=\"margin-top:16px\"><strong>Estado:</strong> visual/mock. Almacenamiento/carga real pendiente (p. ej. Drive) y sin backend conectado en beta.</p>' +\n      '</div>';\n    var btn = document.getElementById('galNuevo');\n    if (btn) btn.addEventListener('click', function () {\n      var msg = document.getElementById('galMsg');\n      if (!msg) {\n        msg = document.createElement('div');\n        msg.id = 'galMsg';\n        msg.className = 'alerta alerta-ok';\n        msg.setAttribute('role', 'status');\n        msg.textContent = 'Simulación: sin integración de archivos/Drive en esta beta.';\n        root.prepend(msg);\n      } else {\n        msg.textContent = 'Simulación: sin integración de archivos/Drive en esta beta.';\n      }\n    });\n  }\n\n  window.CEINZGaleriaUI = { init: render };\n})();
+/**
+ * UI Galería (beta visual). Sin fotografías.
+ * Las imágenes de insectos del repo son adorno del front (fondos/hero), no contenido de galería.
+ * Sin operaciones reales ni persistencia.
+ */
+(function () {
+  'use strict';
+
+  window.CEINZ_MOCK_GALERIA = window.CEINZ_MOCK_GALERIA || [
+    { id: 'g-1', titulo: 'Mariposas', nota: 'Referencia para charlas (demo)', categoria: 'Lepidoptera', glifo: 'Lep' },
+    { id: 'g-2', titulo: 'Libélulas', nota: 'Observación de humedales (demo)', categoria: 'Odonata', glifo: 'Odo' },
+    { id: 'g-3', titulo: 'Abejas', nota: 'Polinización (demo)', categoria: 'Hymenoptera', glifo: 'Hym' },
+    { id: 'g-4', titulo: 'Escarabajos', nota: 'Diversidad de coleópteros (demo)', categoria: 'Coleoptera', glifo: 'Col' },
+    { id: 'g-5', titulo: 'Moscas', nota: 'Detalle entomológico (demo)', categoria: 'Diptera', glifo: 'Dip' },
+    { id: 'g-6', titulo: 'Mantis', nota: 'Comportamiento en campo (demo)', categoria: 'Mantodea', glifo: 'Man' }
+  ];
+
+  function escaparHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function render() {
+    var root = document.getElementById('galRoot');
+    if (!root) return;
+    var items = window.CEINZ_MOCK_GALERIA || [];
+    var cards = items.map(function (g) {
+      return '<div class="galeria-card galeria-card--adorno">' +
+        '<div class="galeria-decoro" aria-hidden="true"><span class="galeria-decoro-glyph">' + escaparHtml(g.glifo || 'CE') + '</span></div>' +
+        '<div class="galeria-card-body">' +
+          '<div class="galeria-card-titulo">' + escaparHtml(g.titulo) + '</div>' +
+          '<div class="galeria-card-meta">' + escaparHtml(g.categoria || '') + ' · Demostración</div>' +
+          '<p class="galeria-card-nota">' + escaparHtml(g.nota || '') + '</p>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    root.innerHTML =
+      '<div class="materiales-toolbar">' +
+        '<span class="etiqueta-demo">Contenido de demostración</span>' +
+        '<span class="nota-ui" style="margin:0;">Sin fotografías: las imágenes del proyecto son adorno del front.</span>' +
+      '</div>' +
+      '<div class="galeria-grid">' + cards + '</div>' +
+      '<p class="nota-ui">Galería visual de demostración. La carga/almacenamiento real (p. ej. Drive) está pendiente.</p>';
+  }
+
+  window.CEINZGaleriaUI = { init: render };
+})();

@@ -38,6 +38,21 @@ html[data-tema="oscuro"] {
   --ceinz-ok-texto: #ffffff;
 }
 
+/* utilidades beta */
+.etiqueta-demo {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ceinz-borde);
+  background: var(--ceinz-superficie);
+  color: var(--ceinz-texto-sec);
+}
+
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
