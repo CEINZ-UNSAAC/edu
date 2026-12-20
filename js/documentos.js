@@ -1,98 +1,14 @@
 /**
- * UI Documentos (beta demo, solo frontend) — v0.2
+ * UI Documentos (gestión local en sesión)
  * - Listado/búsqueda/filtros/orden/detalle/registro-edición-archivado en memoria.
- * - Datos de demostración (mock), sin persistencia ni backend.
+ * - Datos en memoria (mientras la página está abierta).
  * - No usa localStorage/sessionStorage. No conecta a Apps Script.
  */
 (function () {
   'use strict';
 
-  window.CEINZ_MOCK_DOCUMENTOS = window.CEINZ_MOCK_DOCUMENTOS || [
-    {
-      id: 'd-001',
-      titulo: 'Guía institucional CEINZ Educación',
-      categoria: 'Institucional',
-      tipo: 'PDF',
-      tamano: '1.2 MB',
-      fecha: '2026-04-10',
-      actualizado: '2026-04-10',
-      autor: 'Equipo CEINZ',
-      descripcion: 'Documento de referencia con lineamientos generales para el uso educativo de materiales y recursos del proyecto.',
-      etiquetas: ['institucional', 'referencia', 'lineamientos'],
-      reciente: true,
-      archivado: false
-    },
-    {
-      id: 'd-002',
-      titulo: 'Plantilla de ficha de observación de campo',
-      categoria: 'Plantillas',
-      tipo: 'DOCX',
-      tamano: '340 KB',
-      fecha: '2026-04-08',
-      actualizado: '2026-04-09',
-      autor: 'Área educativa',
-      descripcion: 'Plantilla editable para registrar observaciones entomológicas en actividades de campo (demostración).',
-      etiquetas: ['campo', 'ficha', 'plantilla'],
-      reciente: true,
-      archivado: false
-    },
-    {
-      id: 'd-003',
-      titulo: 'Catálogo base para actividades de aula',
-      categoria: 'Material educativo',
-      tipo: 'PDF',
-      tamano: '3.8 MB',
-      fecha: '2026-03-28',
-      actualizado: '2026-04-02',
-      autor: 'Equipo CEINZ',
-      descripcion: 'Selección de fichas de referencia para apoyar sesiones educativas sobre biodiversidad de insectos.',
-      etiquetas: ['aula', 'catálogo', 'insectos'],
-      reciente: false,
-      archivado: false
-    },
-    {
-      id: 'd-004',
-      titulo: 'Registro de materiales y recursos (demo)',
-      categoria: 'Administrativo',
-      tipo: 'XLSX',
-      tamano: '96 KB',
-      fecha: '2026-03-15',
-      actualizado: '2026-03-15',
-      autor: 'Coordinación',
-      descripcion: 'Hoja de ejemplo para organizar inventario de materiales. Datos ficticios de demostración.',
-      etiquetas: ['registro', 'inventario'],
-      reciente: false,
-      archivado: false
-    },
-    {
-      id: 'd-005',
-      titulo: 'Presentación introductoria: insectos y ecosistemas',
-      categoria: 'Material educativo',
-      tipo: 'PPTX',
-      tamano: '5.4 MB',
-      fecha: '2026-04-05',
-      actualizado: '2026-04-06',
-      autor: 'Área educativa',
-      descripcion: 'Presentación base para charlas introductorias sobre roles ecológicos de los insectos.',
-      etiquetas: ['presentación', 'ecosistemas'],
-      reciente: true,
-      archivado: false
-    },
-    {
-      id: 'd-006',
-      titulo: 'Protocolo de registro fotográfico (borrador)',
-      categoria: 'Protocolos',
-      tipo: 'PDF',
-      tamano: '620 KB',
-      fecha: '2026-02-20',
-      actualizado: '2026-02-20',
-      autor: 'Equipo CEINZ',
-      descripcion: 'Borrador de protocolo para captura y organización de fotografías de campo. Pendiente de revisión.',
-      etiquetas: ['fotografía', 'protocolo'],
-      reciente: false,
-      archivado: true
-    }
-  ];
+  window.CEINZ_DOCUMENTOS = window.CEINZ_DOCUMENTOS || [];
+
 
   var estado = {
     q: '',
@@ -157,8 +73,8 @@
   }
 
   function obtenerDocumentos() {
-    // Futuro (backend): CEINZApi.llamar('documents.list', ...). Aquí mock en memoria.
-    return (window.CEINZ_MOCK_DOCUMENTOS || []).slice();
+    // Futuro (backend): CEINZApi.llamar('documents.list', ...). Por ahora en memoria.
+    return (window.CEINZ_DOCUMENTOS || []).slice();
   }
 
   function obtenerCategorias(items) {
@@ -247,7 +163,7 @@
       filas = '<tr><td colspan="5" class="tabla-vacia">' +
         '<div class="doc-vacio">' +
           '<div class="doc-vacio-titulo">' + (estado.mostrarArchivados ? 'No hay documentos archivados' : 'No se encontraron documentos') + '</div>' +
-          '<div class="doc-vacio-texto">' + (estado.mostrarArchivados ? 'No existen documentos archivados con los filtros actuales.' : 'Prueba ajustar la búsqueda o los filtros. Los documentos mostrados son de demostración.') + '</div>' +
+          '<div class="doc-vacio-texto">' + (estado.mostrarArchivados ? 'No existen documentos archivados con los filtros actuales.' : 'Prueba ajustar la búsqueda o los filtros. Usa “Registrar documento” para agregar uno.') + '</div>' +
         '</div>' +
       '</td></tr>';
     } else {
@@ -292,7 +208,7 @@
         '<span class="doc-conteo"><strong>' + items.length + '</strong> documento' + (items.length === 1 ? '' : 's') + (estado.mostrarArchivados ? ' archivado' + (items.length === 1 ? '' : 's') : (items.length !== all.filter(function(d){return estado.mostrarArchivados?d.archivado:!d.archivado;}).length ? ' (filtrado)' : '')) + '</span>' +
         '<div class="doc-resumen-acciones">' +
           '<button type="button" class="' + btnArchivadosClase + '" id="docToggleArchivados">' + (estado.mostrarArchivados ? 'Ver activos' : 'Ver archivados') + '</button>' +
-          '<span class="etiqueta-demo">Datos de demostración (en memoria)</span>' +
+          '' +
         '</div>' +
       '</div>' +
       '<div class="tabla-envoltorio">' +
@@ -302,7 +218,7 @@
         '</table>' +
       '</div>' +
       '<div class="doc-acciones-pendientes">' +
-        '<span class="nota-ui" style="margin:0;"><span class="etiqueta-demo">Demo</span> Registrar/editar/archivar actúan solo en memoria (se pierden al recargar). Sin conexión a backend.</span>' +
+        '<span class="nota-ui" style="margin:0;">Registrar/editar/archivar actúan en esta sesión (se pierden al recargar). </span>' +
         '<button type="button" class="btn-primario btn-chico" id="docBtnNuevo">Registrar documento</button>' +
       '</div>' +
       renderModalHtml();
@@ -378,7 +294,7 @@
 
     var btnArchivarHtml = '';
     if (d.archivado) {
-      btnArchivarHtml = '<span class="etiqueta-demo" style="align-self:center;">Este documento está archivado</span>';
+      btnArchivarHtml = '<span class="estado-pill estado-archivado">Archivado</span>';
     } else {
       btnArchivarHtml = '<button type="button" class="btn-secundario" id="docBtnArchivar" data-archivar-id="' + escaparHtml(d.id) + '">Archivar</button>';
     }
@@ -386,7 +302,7 @@
     root.innerHTML =
       '<div class="doc-detalle-barra">' +
         '<button type="button" class="btn-secundario btn-chico" id="docVolver">← Volver al listado</button>' +
-        '<span class="etiqueta-demo">Datos de demostración (en memoria)</span>' +
+        '' +
       '</div>' +
       renderToast() +
       '<article class="doc-detalle">' +
@@ -410,10 +326,10 @@
         (etiquetas ? '<div class="doc-detalle-etiquetas"><span class="doc-detalle-label">Etiquetas</span><div class="doc-etiquetas-lista">' + etiquetas + '</div></div>' : '') +
         '<div class="doc-detalle-acciones">' +
           '<button type="button" class="btn-primario" disabled aria-disabled="true" title="Disponible cuando se conecte el backend">Descargar / Abrir (pendiente)</button>' +
-          '<button type="button" class="btn-secundario" id="docBtnEditar" data-editar-id="' + escaparHtml(d.id) + '"' + (d.archivado ? ' disabled aria-disabled="true" title="No editable mientras esté archivado (demo)"' : '') + '>Editar</button>' +
+          '<button type="button" class="btn-secundario" id="docBtnEditar" data-editar-id="' + escaparHtml(d.id) + '"' + (d.archivado ? ' disabled aria-disabled="true" title="No editable mientras esté archivado "' : '') + '>Editar</button>' +
           btnArchivarHtml +
         '</div>' +
-        '<p class="nota-ui"><span class="etiqueta-demo">Demo</span> Los cambios (registrar/editar/archivar) existen solo en memoria y se pierden al recargar. Sin conexión a backend.</p>' +
+        '<p class="nota-ui">Los cambios se guardan en esta sesión y se pierden al recargar. </p>' +
       '</article>' +
       renderModalHtml();
 
@@ -444,7 +360,7 @@
         '</div>' +
         '<div class="doc-modal-body">' +
           '<p class="doc-modal-texto">¿Archivar <strong>' + escaparHtml(tituloDoc) + '</strong>? Dejará de mostrarse en el listado principal (puede consultarse en “Ver archivados”).</p>' +
-          '<p class="nota-ui" style="margin-top:10px;">Acción solo en memoria (demo). No se elimina el documento.</p>' +
+          '<p class="nota-ui" style="margin-top:10px;">Acción en esta sesión . No se elimina el documento.</p>' +
         '</div>' +
         '<div class="doc-modal-actions">' +
           '<button type="button" class="btn-secundario" id="docArchivarCancelar">Cancelar</button>' +
@@ -464,12 +380,12 @@
         return '';
       }
       if (d.archivado) {
-        setToast('error', 'No se puede editar un documento archivado (demo).');
+        setToast('error', 'No se puede editar un documento archivado .');
         estado.modal = null;
         return '';
       }
     }
-    var titulo = esEditar ? 'Editar documento (demo)' : 'Registrar documento (demo)';
+    var titulo = esEditar ? 'Editar documento ' : 'Registrar documento ';
     var vTitulo = d ? d.titulo : '';
     var vDesc = d ? (d.descripcion || '') : '';
     var vCat = d ? d.categoria : '';
@@ -492,7 +408,7 @@
         '</div>' +
         '<form id="docFormModal" novalidate>' +
           '<div class="doc-modal-body">' +
-            '<p class="nota-ui" style="margin-top:0;">Campos marcados con * son obligatorios. Los cambios se aplican solo en memoria (no se guardan ni se sube el archivo).</p>' +
+            '<p class="nota-ui" style="margin-top:0;">Campos marcados con * son obligatorios. Los cambios se aplican en esta sesión (no se guardan ni se sube el archivo).</p>' +
             '<div id="docFormMsg" class="alerta alerta-error oculto" role="alert"></div>' +
             '<label class="campo"><span>Título *</span><input name="titulo" id="docFtitulo" type="text" maxlength="200" value="' + escaparHtml(vTitulo) + '" placeholder="Nombre del documento" autocomplete="off"></label>' +
             '<label class="campo"><span>Descripción</span><textarea name="descripcion" id="docFdesc" rows="3" maxlength="1200" placeholder="Breve descripción…">' + escaparHtml(vDesc) + '</textarea></label>' +
@@ -504,13 +420,13 @@
             '<label class="campo"><span>Responsable</span><input name="autor" id="docFautor" type="text" maxlength="120" value="' + escaparHtml(vAutor) + '" placeholder="Persona o área"></label>' +
             '<div class="doc-form-row">' +
               '<label class="campo"><span>Tamaño (referencial)</span><input name="tamano" id="docFtamano" type="text" maxlength="40" value="' + escaparHtml(vTam) + '" placeholder="Ej. 1.2 MB"></label>' +
-              '<label class="campo"><span>Archivo (demo)</span><input name="archivo" id="docFarchivo" type="file" disabled title="Selector visual, sin subida real"></label>' +
+              '<label class="campo"><span>Archivo </span><input name="archivo" id="docFarchivo" type="file" disabled title="Selector visual, sin subida real"></label>' +
             '</div>' +
-            '<p class="nota-ui" style="margin:0;">El selector de archivo es solo visual en esta demo; no se envía ni guarda contenido.</p>' +
+            '<p class="nota-ui" style="margin:0;">El selector de archivo es solo visual por ahora; no se envía ni guarda contenido.</p>' +
           '</div>' +
           '<div class="doc-modal-actions">' +
             '<button type="button" class="btn-secundario" id="docFormCancelar">Cancelar</button>' +
-            '<button type="submit" class="btn-primario" id="docFormSubmit">' + (esEditar ? 'Guardar cambios (demo)' : 'Registrar (demo)') + '</button>' +
+            '<button type="submit" class="btn-primario" id="docFormSubmit">' + (esEditar ? 'Guardar cambios ' : 'Registrar ') + '</button>' +
           '</div>' +
         '</form>' +
       '</div>' +
@@ -642,7 +558,7 @@
       if (!d || d.archivado) {
         _enviando = false;
         mostrarErrorForm('No se puede editar este documento (puede estar archivado).');
-        if (btnSubmit) { btnSubmit.disabled = false; btnSubmit.textContent = 'Guardar cambios (demo)'; }
+        if (btnSubmit) { btnSubmit.disabled = false; btnSubmit.textContent = 'Guardar cambios '; }
         return;
       }
       // Futuro backend: documents.update
@@ -654,7 +570,7 @@
       d.autor = autor || '—';
       d.tamano = tamano || (d.tamano || '—');
       d.actualizado = hoyIso();
-      setToast('ok', 'Cambios guardados (demo, solo en memoria). No se persistió nada.');
+      setToast('ok', 'Cambios guardados en esta sesión. ');
       estado.modal = null;
       _enviando = false;
       renderDetalle(d);
@@ -678,12 +594,12 @@
       reciente: true,
       archivado: false
     };
-    window.CEINZ_MOCK_DOCUMENTOS = window.CEINZ_MOCK_DOCUMENTOS || [];
-    window.CEINZ_MOCK_DOCUMENTOS.unshift(nuevo);
+    window.CEINZ_DOCUMENTOS = window.CEINZ_DOCUMENTOS || [];
+    window.CEINZ_DOCUMENTOS.unshift(nuevo);
     estado.modal = null;
     estado.vista = 'lista';
     _enviando = false;
-    setToast('ok', 'Documento registrado (demo, solo en memoria). No se persistió nada.');
+    setToast('ok', 'Documento registrado en esta sesión. ');
     renderLista();
   }
 
@@ -702,7 +618,7 @@
     estado.modal = null;
     estado._docArchivarId = null;
     _enviando = false;
-    setToast('ok', 'Documento archivado (demo, solo en memoria).');
+    setToast('ok', 'Documento archivado en esta sesión.');
     if (estado.vista === 'detalle') {
       estado.vista = 'lista';
       estado.seleccionadoId = null;

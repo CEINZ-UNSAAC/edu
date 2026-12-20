@@ -1,92 +1,96 @@
 /**
- * UI Enlaces (interfaz preparada). El backend (mÃ³dulo links.*) existe en repo pero requiere sesiÃ³n real
- * (sessionResolve_ es stub); no se realizan llamadas reales desde esta beta sin flujo de auth.
+ * UI Enlaces útiles (gestión local en sesión).
+ * Nota: el módulo backend links.* existe pero requiere sesión real (fase 3).
  */
 (function () {
   'use strict';
 
-  window.CEINZ_MOCK_ENLACES = window.CEINZ_MOCK_ENLACES || [
-    { id: 'e-ej-1', titulo: 'iNaturalist — observaciones de biodiversidad', url: 'https://www.inaturalist.org', importancia: 'Alta' },
-    { id: 'e-ej-2', titulo: 'GBIF — datos abiertos de biodiversidad', url: 'https://www.gbif.org', importancia: 'Alta' },
-    { id: 'e-ej-3', titulo: 'Recursos educativos (referencia demo)', url: 'https://example.org/recurso-educativo', importancia: 'Media' }
-  ];
-
-  var estado = { filtroImp: 'todas', filtroQ: '', mensaje: null };
+  var enlaces = [];
 
   function escaparHtml(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-
-  function renderMensaje() {
-    if (!estado.mensaje) return '';
-    var cls = estado.mensaje.tipo === 'error' ? 'alerta alerta-error' : 'alerta alerta-ok';
-    return '<div class="' + cls + '" role="status">' + escaparHtml(estado.mensaje.texto) + '</div>';
-  }
-
-  function aplicarFiltro(items) {
-    var q = (estado.filtroQ || '').trim().toLowerCase();
-    var imp = estado.filtroImp || 'todas';
-    return items.filter(function (e) {
-      var okQ = !q || [e.titulo, e.url, e.importancia].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; });
-      var okI = imp === 'todas' || String(e.importancia || '').toLowerCase() === imp;
-      return okQ && okI;
-    });
+  function uid() { return 'e-' + Math.random().toString(36).slice(2, 10); }
+  function normalizarUrl(url) {
+    var u = String(url || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u;
   }
 
   function render() {
     var root = document.getElementById('enlRoot');
     if (!root) return;
-    var items = aplicarFiltro(window.CEINZ_MOCK_ENLACES || []);
-    var filas = '';
-    if (items.length === 0) {
-      filas = '<tr><td colspan="3" class="tabla-vacia">Sin enlaces que coincidan (mock).</td></tr>';
-    } else {
-      filas = items.map(function (e) {
-        return '<tr><td>' + escaparHtml(e.titulo) + '</td><td>' + escaparHtml(e.url) + '</td><td>' + escaparHtml(e.importancia) + '</td></tr>';
-      }).join('');
-    }
-    root.innerHTML =
-      '<div class="materiales-toolbar">' +
-        '<label class="campo campo-inline materiales-buscar"><span>Buscar</span>' +
-          '<input type="search" id="enlBuscar" placeholder="TÃ­tulo o URLâ¦" value="' + escaparHtml(estado.filtroQ) + '">' +
-        '</label>' +
-        '<label class="campo campo-inline" style="max-width:200px"><span>Importancia</span>' +
-          '<select id="enlImp">' +
-            ['todas','Alta','Media','Baja'].map(function (o) {
-              var val = o === 'todas' ? 'todas' : o;
-              var sel = estado.filtroImp === (o === 'todas' ? 'todas' : o.toLowerCase()) || (o !== 'todas' && estado.filtroImp === o.toLowerCase()) ? ' selected' : '';
-              if (o === 'todas' && estado.filtroImp === 'todas') sel = ' selected';
-              if (o !== 'todas' && estado.filtroImp === o.toLowerCase()) sel = ' selected';
-              return '<option value="' + (o === 'todas' ? 'todas' : o.toLowerCase()) + '"' + sel + '>' + (o === 'todas' ? 'Todas' : o) + '</option>';
-            }).join('') +
-          '</select>' +
-        '</label>' +
-        '<button class="btn-primario" type="button" id="enlNuevo">Nuevo enlace (simulado)</button>' +
-      '</div>' +
-      renderMensaje() +
-      '<div class="tabla-envoltorio">' +
-        '<table class="tabla"><thead><tr><th>TÃ­tulo</th><th>URL</th><th>Importancia</th></tr></thead><tbody>' + filas + '</tbody></table>' +
-      '</div>' +
-      '<p class="nota-ui"><strong>Estado:</strong> interfaz mock. El mÃ³dulo <code>links.*</code> existe en backend pero requiere autenticaciÃ³n/sesiÃ³n real (pendiente); no hay operaciones reales desde esta UI en beta.</p>';
+    var q = (document.getElementById('enlacesBuscar') && document.getElementById('enlacesBuscar').value || '').toLowerCase().trim();
+    var items = enlaces.filter(function (e) {
+      if (!q) return true;
+      return (e.titulo + ' ' + e.url + ' ' + e.importancia).toLowerCase().indexOf(q) >= 0;
+    });
+    var filas = items.map(function (e) {
+      var imp = e.importancia === 'Alta' ? 'badge-alta' : 'badge-media';
+      return '<tr>' +
+        '<td data-label="Título">' + escaparHtml(e.titulo) + '</td>' +
+        '<td data-label="URL"><a class="enlace-externo" href="' + escaparHtml(e.url) + '" target="_blank" rel="noopener noreferrer">' + escaparHtml(e.url) + '</a></td>' +
+        '<td data-label="Importancia"><span class="badge ' + imp + '">' + escaparHtml(e.importancia) + '</span></td>' +
+        '<td data-label="Acción"><button type="button" class="btn-enlace" data-del="' + escaparHtml(e.id) + '">Quitar</button></td>' +
+      '</tr>';
+    }).join('');
+    if (!filas) filas = '<tr><td colspan="4" class="tabla-vacia">No hay enlaces registrados.</td></tr>';
 
-    var buscar = document.getElementById('enlBuscar');
-    if (buscar) buscar.addEventListener('input', function () { estado.filtroQ = buscar.value || ''; render(); var nb = document.getElementById('enlBuscar'); if (nb){nb.focus();try{nb.setSelectionRange(nb.value.length,nb.value.length);}catch(e){}} });
-    var imp = document.getElementById('enlImp');
-    if (imp) imp.addEventListener('change', function () { estado.filtroImp = imp.value; render(); });
-    var btn = document.getElementById('enlNuevo');
-    if (btn) btn.addEventListener('click', function () { estado.mensaje = { tipo: 'ok', texto: 'SimulaciÃ³n: sin sesiÃ³n real no se puede llamar links.* desde el cliente en esta beta.' }; render(); });
+    root.innerHTML =
+      '<div class="doc-toolbar">' +
+        '<label class="campo doc-buscar"><span>Buscar</span>' +
+          '<input id="enlacesBuscar" type="search" placeholder="Título o URL…" value="' + escaparHtml(q) + '" autocomplete="off">' +
+        '</label>' +
+      '</div>' +
+      '<div class="tabla-wrap">' +
+        '<table class="tabla"><thead><tr><th>Título</th><th>URL</th><th>Importancia</th><th></th></tr></thead>' +
+        '<tbody>' + filas + '</tbody></table>' +
+      '</div>' +
+      '<form id="formEnlace" class="form-panel" style="margin-top:16px;max-width:760px;">' +
+        '<h3 class="panel-detalle-titulo">Agregar enlace</h3>' +
+        '<div class="form-fila">' +
+          '<label class="campo"><span>Título</span><input id="enlaceTitulo" type="text" maxlength="150" required placeholder="Nombre del recurso"></label>' +
+          '<label class="campo"><span>Importancia</span><select id="enlaceImportancia"><option>Media</option><option>Alta</option><option>Baja</option></select></label>' +
+        '</div>' +
+        '<label class="campo"><span>URL</span><input id="enlaceUrl" type="url" maxlength="2000" required placeholder="https://..."></label>' +
+        '<div class="form-acciones"><button type="submit" class="btn-primario">Agregar</button></div>' +
+        '<p class="nota-ui">Los enlaces se guardan en esta sesión. La conexión al backend (links.*) se habilitará cuando exista sesión real.</p>' +
+      '</form>';
+
+    var b = document.getElementById('enlacesBuscar');
+    if (b) b.addEventListener('input', render);
+    root.querySelectorAll('[data-del]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        enlaces = enlaces.filter(function (x) { return x.id !== btn.getAttribute('data-del'); });
+        render();
+      });
+    });
+    var form = document.getElementById('formEnlace');
+    if (form) form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var titulo = (document.getElementById('enlaceTitulo').value || '').trim();
+      var url = normalizarUrl(document.getElementById('enlaceUrl').value);
+      var importancia = document.getElementById('enlaceImportancia').value || 'Media';
+      if (!titulo || !url) return;
+      enlaces.unshift({ id: uid(), titulo: titulo, url: url, importancia: importancia });
+      render();
+    });
   }
 
+  
+
+  function actualizarConteo() {
+    var n = (enlaces || []).length;
+    window.__CEINZ_ENLACES_COUNT__ = n;
+    var el = document.getElementById('countEnlaces');
+    if (el) el.textContent = String(n);
+  }
+  var _renderOrig = render;
+  render = function() { _renderOrig(); actualizarConteo(); };
   window.CEINZEnlacesUI = {
-    init: function () {
-      estado.filtroImp = 'todas';
-      estado.filtroQ = '';
-      estado.mensaje = null;
-      render();
-    }
+    init: function() { render(); },
+    render: render
   };
+  window.CEINZEnlaces = { renderizar: render };
 })();

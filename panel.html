@@ -44,7 +44,7 @@
     <main class="panel-contenido" id="panelContenido">
       <div class="panel-cabecera">
         <div class="panel-cabecera-acciones">
-          <span class="panel-etiqueta-modo" id="estadoApi">Beta visual · datos de demostración</span>
+          <span class="panel-etiqueta-modo" id="estadoApi">Panel de gestión</span>
           <button class="btn-tema" type="button" id="btnTema" aria-pressed="false">Modo oscuro</button>
         </div>
       </div>
@@ -58,8 +58,8 @@
             <p class="hero-texto">Plataforma institucional para organizar materiales educativos, documentos, enlaces, galería y catálogo entomológico. Versión beta visual para presentación.</p>
             <div class="hero-meta">
               <span class="hero-pill">7 módulos</span>
-              <span class="hero-pill">Beta visual</span>
-              <span class="hero-pill">Datos de demostración</span>
+              <span class="hero-pill">Entomología</span>
+              <span class="hero-pill">Gestión CEINZ</span>
             </div>
           </div>
         </div>
@@ -67,24 +67,28 @@
         <div class="seccion-encabezado">
           <div>
             <h2 class="seccion-titulo" style="font-size:18px;margin-bottom:4px;">Resumen del panel</h2>
-            <p class="seccion-sub" style="margin-bottom:0;">Vista general (valores de demostración).</p>
+            <p class="seccion-sub" style="margin-bottom:0;">Vista general del sistema.</p>
           </div>
-          <span class="etiqueta-demo seccion-badge-demo">Demostración</span>
         </div>
 
-        <div class="tarjetas-resumen">
-          <div class="tarjeta-resumen"><div class="numero">12</div><div class="etiqueta">Materiales</div></div>
-          <div class="tarjeta-resumen"><div class="numero">8</div><div class="etiqueta">Documentos</div></div>
-          <div class="tarjeta-resumen"><div class="numero">15</div><div class="etiqueta">Enlaces</div></div>
-          <div class="tarjeta-resumen"><div class="numero">24</div><div class="etiqueta">Registros en galería</div></div>
-          <div class="tarjeta-resumen"><div class="numero">6</div><div class="etiqueta">Credenciales (demo)</div></div>
+        <div class="panel-resumen">
+          <div class="tarjeta-resumen"><div class="numero" id="countMateriales">0</div><div class="etiqueta">Materiales</div></div>
+          <div class="tarjeta-resumen"><div class="numero" id="countDocumentos">0</div><div class="etiqueta">Documentos</div></div>
+          <div class="tarjeta-resumen"><div class="numero" id="countEnlaces">0</div><div class="etiqueta">Enlaces</div></div>
+          <div class="tarjeta-resumen"><div class="numero" id="countGaleria">0</div><div class="etiqueta">Galería</div></div>
+          <div class="tarjeta-resumen"><div class="numero" id="countCatalogo">0</div><div class="etiqueta">Catálogo</div></div>
+          <div class="tarjeta-resumen"><div class="numero" id="countCredenciales">0</div><div class="etiqueta">Credenciales</div></div>
         </div>
-        <div class="bloque-resumen bloque-aprobado">
-          <div class="bloque-cabecera"><span class="bloque-titulo">Estado de esta beta</span></div>
-          <div class="bloque-cuerpo">
-            <p class="bloque-sub"><strong>Operativo (local):</strong> navegación, tema claro/oscuro, recorrido por los 7 módulos, vista de fichas y galería de demostración.</p>
-            <p class="bloque-sub"><strong>Simulado:</strong> datos, búsquedas, formularios y acciones (no guardan en backend).</p>
-            <p class="bloque-sub"><strong>Pendiente:</strong> autenticación real, conexión operativa a Apps Script para operaciones protegidas y persistencia real.</p>
+        <div class="panel-bloques">
+          <div class="bloque">
+            <h3>Estado</h3>
+            <p class="bloque-sub"><strong>Funcional (local):</strong> puedes registrar y gestionar materiales, documentos, enlaces, galería, catálogo y credenciales. Los datos se guardan en esta sesión (mientras la página esté abierta).</p>
+            <p class="bloque-sub"><strong>API backend:</strong> <span id="apiPingEstado">sin verificar</span>. <button type="button" class="btn-enlace" id="btnProbarApi">Probar conexión</button></p>
+            <p class="bloque-sub nota-ui" style="margin-top:8px;">La persistencia real (Sheet/Drive) se conectará al backend en la siguiente fase.</p>
+          </div>
+          <div class="bloque">
+            <h3>Recursos</h3>
+            <p class="bloque-sub">Repositorio frontend: <a class="enlace-externo" href="https://github.com/CEINZ-UNSAAC/edu" target="_blank" rel="noopener noreferrer">CEINZ-UNSAAC/edu</a></p>
           </div>
         </div>
       </section>
@@ -94,8 +98,8 @@
           <div class="section-hero-bg" aria-hidden="true"></div>
           <div class="section-hero-inner">
             <span class="hero-kicker">Recursos educativos</span>
-            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Materiales</h1>
-            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fichas, guías y recursos para actividades de educación ambiental y entomología.</p>
+            <h1 class="seccion-titulo" style="margin:0;">Materiales</h1>
+            <p class="seccion-sub" style="margin:6px 0 0;">Fichas, guías y recursos para actividades de educación ambiental y entomología.</p>
           </div>
         </div>
         <div id="matRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
@@ -106,8 +110,8 @@
           <div class="section-hero-bg" aria-hidden="true"></div>
           <div class="section-hero-inner">
             <span class="hero-kicker">Repositorio</span>
-            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Documentos</h1>
-            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Documentos institucionales y de referencia para el trabajo educativo.</p>
+            <h1 class="seccion-titulo" style="margin:0;">Documentos</h1>
+            <p class="seccion-sub" style="margin:6px 0 0;">Documentos institucionales y de referencia para el trabajo educativo.</p>
           </div>
         </div>
         <div id="docRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
@@ -118,8 +122,8 @@
           <div class="section-hero-bg" aria-hidden="true"></div>
           <div class="section-hero-inner">
             <span class="hero-kicker">Recursos externos</span>
-            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Enlaces</h1>
-            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fuentes y plataformas de interés, organizadas por importancia.</p>
+            <h1 class="seccion-titulo" style="margin:0;">Enlaces</h1>
+            <p class="seccion-sub" style="margin:6px 0 0;">Fuentes y plataformas de interés, organizadas por importancia.</p>
           </div>
         </div>
         <div id="enlRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
@@ -130,8 +134,8 @@
           <div class="section-hero-bg" aria-hidden="true"></div>
           <div class="section-hero-inner">
             <span class="hero-kicker">Registro visual</span>
-            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Galería</h1>
-            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fotografía de campo y referencia visual para divulgación y educación.</p>
+            <h1 class="seccion-titulo" style="margin:0;">Galería</h1>
+            <p class="seccion-sub" style="margin:6px 0 0;">Fotografía de campo y referencia visual para divulgación y educación.</p>
           </div>
         </div>
         <div id="galRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
@@ -142,8 +146,8 @@
           <div class="section-hero-bg" aria-hidden="true"></div>
           <div class="section-hero-inner">
             <span class="hero-kicker">Entomología</span>
-            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Catálogo (insectos)</h1>
-            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Fichas de referencia para apoyar materiales, actividades y observación.</p>
+            <h1 class="seccion-titulo" style="margin:0;">Catálogo (insectos)</h1>
+            <p class="seccion-sub" style="margin:6px 0 0;">Fichas de referencia para apoyar materiales, actividades y observación.</p>
           </div>
         </div>
         <div id="catRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
@@ -154,8 +158,8 @@
           <div class="section-hero-bg" aria-hidden="true"></div>
           <div class="section-hero-inner">
             <span class="hero-kicker">Identidad institucional</span>
-            <h1 class="seccion-titulo" style="color:#fff;margin:0;">Credenciales</h1>
-            <p class="seccion-sub" style="color:rgba(255,255,255,0.85);margin:6px 0 0;">Carnets digitales de demostración para integrantes del proyecto CEINZ Educación.</p>
+            <h1 class="seccion-titulo" style="margin:0;">Credenciales</h1>
+            <p class="seccion-sub" style="margin:6px 0 0;">Carnets digitales para integrantes del proyecto CEINZ Educación.</p>
           </div>
         </div>
         <div id="credRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>

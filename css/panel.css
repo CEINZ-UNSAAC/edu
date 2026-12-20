@@ -192,7 +192,7 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   background-image: url('../assets/img/hero-panel.jpg');
   background-size: cover;
   background-position: center 45%;
-  filter: grayscale(100%);
+  /* color original */
   opacity: 0.62;
 }
 .hero-inicio-overlay {
@@ -208,7 +208,7 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.78);
+  color: #24584a;
   margin-bottom: 10px;
 }
 .hero-titulo {
@@ -217,12 +217,12 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   font-weight: 800;
   line-height: 1.15;
   margin-bottom: 10px;
-  color: #fff;
+  color: #10362c;
 }
 .hero-texto {
   font-size: 15px;
   line-height: 1.7;
-  color: rgba(255,255,255,0.88);
+  color: #23473d;
   max-width: 60ch;
 }
 .hero-meta {
@@ -235,9 +235,9 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   font-size: 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.35);
-  background: rgba(0,0,0,0.25);
-  color: #fff;
+  border: 1px solid rgba(16,54,44,0.18);
+  background: rgba(255,255,255,0.65);
+  color: #10362c;
   backdrop-filter: blur(2px);
 }
 
@@ -267,10 +267,10 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   aspect-ratio: 4 / 5;
   object-fit: cover;
   display: block;
-  filter: grayscale(100%);
+  /* color original */
   transition: filter 0.2s ease;
 }
-.galeria-card:hover .galeria-card-img { filter: grayscale(0%); }
+.galeria-card:hover .galeria-card-img { opacity: 0.92; }
 .galeria-card-body { padding: 14px; }
 .galeria-card-titulo { font-weight: 700; font-size: 14px; color: var(--ceinz-texto); margin-bottom: 4px; }
 .galeria-card-meta { font-size: 12px; color: var(--ceinz-texto-ter); }
@@ -293,10 +293,10 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
-  filter: grayscale(100%);
+  /* color original */
   transition: filter 0.2s ease;
 }
-.catalogo-card:hover .catalogo-card-img { filter: grayscale(0%); }
+.catalogo-card:hover .catalogo-card-img { opacity: 0.92; }
 .catalogo-card-body { padding: 16px; }
 .catalogo-card-nombre { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 2px; }
 .catalogo-card-cientifico { font-size: 13px; color: var(--ceinz-texto-sec); font-style: italic; margin-bottom: 8px; }
@@ -366,13 +366,13 @@ html[data-tema="oscuro"] .panel-lateral .btn-secundario:hover { background: rgba
   position: absolute; inset: 0;
   background-image: url('../assets/img/section-bg.jpg');
   background-size: cover; background-position: center 45%;
-  filter: grayscale(100%); opacity: 0.45;
+  opacity: 0.50;
 }
 .section-hero-inner { position: relative; z-index: 1; padding: 26px 28px; }
 .section-hero .seccion-titulo { color: #fff; }
 
 
-/* Materiales (UI mock) */
+/* Materiales (UI) */
 .materiales-root { width: 100%; }
 .materiales-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px; }
 .materiales-buscar { margin: 0; flex: 1; min-width: min(100%, 220px); max-width: 420px; }

@@ -1,54 +1,11 @@
 /**
- * Módulo Materiales educativos — v0.2 (demo, solo frontend, en memoria).
- * Sin persistencia, sin backend, sin subida real de archivos.
+ * Módulo Materiales educativos (gestión local en sesión).
+ * Los datos se guardan en memoria mientras la página está abierta.
  */
 (function () {
   'use strict';
 
-  window.CEINZ_MOCK_MATERIALES = window.CEINZ_MOCK_MATERIALES || [
-    {
-      id: 'm-ej-1',
-      titulo: 'Guía de observación de insectos en campo',
-      descripcion: 'Material demostrativo para actividades de observación y registro entomológico en entorno educativo.',
-      categoria: 'Guías',
-      tipoRecurso: 'PDF',
-      autor: 'Equipo CEINZ',
-      fechaPublicacion: '2026-04-10',
-      etiquetas: ['campo', 'observación', 'educación'],
-      referencia: 'guia-observacion-campo.pdf (demo)',
-      importancia: 'Alta',
-      estado: 'Publicado',
-      archivado: false
-    },
-    {
-      id: 'm-ej-2',
-      titulo: 'Introducción a la biodiversidad de insectos',
-      descripcion: 'Presentación base (demo) para sesiones introductorias sobre diversidad y roles ecológicos.',
-      categoria: 'Presentaciones',
-      tipoRecurso: 'PPTX',
-      autor: 'Área educativa',
-      fechaPublicacion: '2026-04-08',
-      etiquetas: ['biodiversidad', 'insectos'],
-      referencia: 'intro-biodiversidad.pptx (demo)',
-      importancia: 'Alta',
-      estado: 'Publicado',
-      archivado: false
-    },
-    {
-      id: 'm-ej-3',
-      titulo: 'Ficha de registro morfológico',
-      descripcion: 'Plantilla de apoyo para identificar partes y características de insectos (demostración).',
-      categoria: 'Plantillas',
-      tipoRecurso: 'DOCX',
-      autor: 'Área educativa',
-      fechaPublicacion: '2026-04-02',
-      etiquetas: ['ficha', 'morfología'],
-      referencia: 'ficha-morfologica.docx (demo)',
-      importancia: 'Media',
-      estado: 'Borrador',
-      archivado: false
-    }
-  ];
+  window.CEINZ_MATERIALES = window.CEINZ_MATERIALES || [];
 
   var estado = {
     q: '',
@@ -84,7 +41,7 @@
     estado.toast = texto ? { tipo: tipo, texto: texto } : null;
   }
   function obtenerLista() {
-    return (window.CEINZ_MOCK_MATERIALES || []).slice();
+    return (window.CEINZ_MATERIALES || []).slice();
   }
   function filtrar(items) {
     var q = (estado.q || '').trim().toLowerCase();
@@ -171,7 +128,7 @@
     if (items.length === 0) {
       filas = '<tr><td colspan="6" class="tabla-vacia">' +
         '<div class="doc-vacio"><div class="doc-vacio-titulo">' + (estado.mostrarArchivados ? 'No hay materiales archivados' : 'Sin materiales que coincidan') + '</div>' +
-        '<div class="doc-vacio-texto">' + (estado.mostrarArchivados ? 'No existen materiales archivados con los filtros actuales.' : 'Ajusta la búsqueda o los filtros. Datos de demostración en memoria.') + '</div></div></td></tr>';
+        '<div class="doc-vacio-texto">' + (estado.mostrarArchivados ? 'No existen materiales archivados con los filtros actuales.' : 'Ajusta la búsqueda o los filtros. Datos de  en memoria.') + '</div></div></td></tr>';
     } else {
       filas = items.map(function (m) {
         var archTag = m.archivado ? ' <span class="badge-archivado">Archivado</span>' : '';
@@ -205,7 +162,7 @@
         '<span class="doc-conteo"><strong>' + items.length + '</strong> material' + (items.length === 1 ? '' : 'es') + (estado.mostrarArchivados ? ' archivado' + (items.length === 1 ? '' : 's') : '') + '</span>' +
         '<div class="doc-resumen-acciones">' +
           '<button type="button" class="btn-secundario btn-chico' + (estado.mostrarArchivados ? ' doc-toggle-activo' : '') + '" id="matToggleArchivados">' + btnArch + '</button>' +
-          '<span class="etiqueta-demo">Demostración (en memoria)</span>' +
+          '' +
         '</div>' +
       '</div>' +
       '<div class="tabla-envoltorio">' +
@@ -215,7 +172,7 @@
         '</table>' +
       '</div>' +
       '<div class="doc-acciones-pendientes">' +
-        '<span class="nota-ui" style="margin:0;"><span class="etiqueta-demo">Demo</span> Registrar/editar/archivar en memoria. Los “archivos” son solo referencias.</span>' +
+        '<span class="nota-ui" style="margin:0;">Registrar/editar/archivar en memoria. Los archivos son solo referencias (sin subida real).</span>' +
         '<button type="button" class="btn-primario btn-chico" id="matBtnNuevo">Nuevo material</button>' +
       '</div>' +
       renderToast() +
@@ -272,12 +229,12 @@
       return '<span class="doc-etiqueta">' + escaparHtml(t) + '</span>';
     }).join('');
     var btnArch = m.archivado
-      ? '<span class="etiqueta-demo" style="align-self:center;">Archivado</span>'
+      ? '<span class="estado-pill estado-archivado">Archivado</span>'
       : '<button type="button" class="btn-secundario" id="matBtnArchivar">Archivar</button>';
     root.innerHTML =
       '<div class="doc-detalle-barra">' +
         '<button type="button" class="btn-secundario btn-chico" id="matVolver">← Volver al listado</button>' +
-        '<span class="etiqueta-demo">Demostración (en memoria)</span>' +
+        '' +
       '</div>' +
       renderToast() +
       '<article class="doc-detalle">' +
@@ -295,14 +252,14 @@
           '<div class="doc-detalle-item"><span class="doc-detalle-label">Fecha de publicación</span><span class="doc-detalle-valor">' + formatearFecha(m.fechaPublicacion) + '</span></div>' +
           '<div class="doc-detalle-item"><span class="doc-detalle-label">Importancia</span><span class="doc-detalle-valor">' + escaparHtml(m.importancia || '—') + '</span></div>' +
           '<div class="doc-detalle-item"><span class="doc-detalle-label">Estado</span><span class="doc-detalle-valor">' + escaparHtml(m.estado || '—') + (m.archivado ? ' (archivado)' : '') + '</span></div>' +
-          '<div class="doc-detalle-item" style="grid-column:1/-1;"><span class="doc-detalle-label">Archivo / referencia (demo)</span><span class="doc-detalle-valor">' + escaparHtml(m.referencia || '—') + '</span></div>' +
+          '<div class="doc-detalle-item" style="grid-column:1/-1;"><span class="doc-detalle-label">Archivo / referencia</span><span class="doc-detalle-valor">' + escaparHtml(m.referencia || '—') + '</span></div>' +
         '</div>' +
         (etiquetas ? '<div class="doc-detalle-etiquetas"><span class="doc-detalle-label">Etiquetas</span><div class="doc-etiquetas-lista">' + etiquetas + '</div></div>' : '') +
         '<div class="doc-detalle-acciones">' +
-          '<button type="button" class="btn-primario" id="matBtnEditar"' + (m.archivado ? ' disabled aria-disabled="true" title="No editable mientras esté archivado (demo)"' : '') + '>Editar</button> ' +
+          '<button type="button" class="btn-primario" id="matBtnEditar"' + (m.archivado ? ' disabled aria-disabled="true" title="No editable mientras esté archivado"' : '') + '>Editar</button> ' +
           btnArch +
         '</div>' +
-        '<p class="nota-ui"><span class="etiqueta-demo">Demo</span> Cambios solo en memoria. No hay subida real de archivos.</p>' +
+        '<p class="nota-ui">Los cambios se guardan en esta sesión. No hay subida real de archivos.</p>' +
       '</article>' +
       renderModalHtml();
 
@@ -323,7 +280,7 @@
           '<div class="doc-modal-header"><h3 class="doc-modal-title" id="matModalTitle">Confirmar archivado</h3>' +
           '<button type="button" class="doc-modal-close" id="matModalClose" aria-label="Cerrar">×</button></div>' +
           '<div class="doc-modal-body"><p class="doc-modal-texto">¿Archivar <strong>' + escaparHtml(ma ? ma.titulo : 'este material') + '</strong>? Dejará de mostrarse en la lista principal.</p>' +
-          '<p class="nota-ui" style="margin-top:10px;">Solo en memoria (demo).</p></div>' +
+          '<p class="nota-ui" style="margin-top:10px;">Solo en memoria.</p></div>' +
           '<div class="doc-modal-actions"><button type="button" class="btn-secundario" id="matArchCancel">Cancelar</button>' +
           '<button type="button" class="btn-primario" id="matArchOk">Archivar</button></div>' +
         '</div></div>';
@@ -347,7 +304,7 @@
     }).join('');
     return '<div class="doc-modal-overlay" id="matModalOverlay" role="dialog" aria-modal="true" aria-labelledby="matModalTitle">' +
       '<div class="doc-modal">' +
-        '<div class="doc-modal-header"><h3 class="doc-modal-title" id="matModalTitle">' + (esEditar ? 'Editar material (demo)' : 'Nuevo material (demo)') + '</h3>' +
+        '<div class="doc-modal-header"><h3 class="doc-modal-title" id="matModalTitle">' + (esEditar ? 'Editar material' : 'Nuevo material') + '</h3>' +
         '<button type="button" class="doc-modal-close" id="matModalClose" aria-label="Cerrar">×</button></div>' +
         '<form id="matFormModal" novalidate>' +
           '<div class="doc-modal-body">' +
@@ -364,7 +321,7 @@
               '<label class="campo"><span>Fecha de publicación *</span><input id="matFfecha" type="date" value="' + escaparHtml(vFecha) + '"></label>' +
             '</div>' +
             '<label class="campo"><span>Etiquetas (separadas por coma)</span><input id="matFetiq" type="text" maxlength="300" value="' + escaparHtml(vEtiq) + '" placeholder="campo, morfología"></label>' +
-            '<label class="campo"><span>Archivo / referencia (demo)</span><input id="matFref" type="text" maxlength="200" value="' + escaparHtml(vRef) + '" placeholder="Nombre o enlace ficticio"></label>' +
+            '<label class="campo"><span>Archivo / referencia</span><input id="matFref" type="text" maxlength="200" value="' + escaparHtml(vRef) + '" placeholder="Nombre o enlace ficticio"></label>' +
             '<div class="doc-form-row">' +
               '<label class="campo"><span>Importancia</span><select id="matFimp"><option value="Baja"' + (vImp === 'Baja' ? ' selected' : '') + '>Baja</option><option value="Media"' + (vImp === 'Media' ? ' selected' : '') + '>Media</option><option value="Alta"' + (vImp === 'Alta' ? ' selected' : '') + '>Alta</option></select></label>' +
               '<label class="campo"><span>Estado</span><select id="matFest"><option value="Borrador"' + (vEst === 'Borrador' ? ' selected' : '') + '>Borrador</option><option value="Publicado"' + (vEst === 'Publicado' ? ' selected' : '') + '>Publicado</option></select></label>' +
@@ -448,7 +405,7 @@
     estado.modal = null;
     estado.archivarId = null;
     _enviando = false;
-    setToast('ok', 'Material archivado (demo, solo en memoria).');
+    setToast('ok', 'Material archivado en esta sesión.');
     if (estado.editId === id) {
       estado.editId = null;
       renderLista();
@@ -494,7 +451,7 @@
       m.referencia = ref || '—';
       m.importancia = imp;
       m.estado = est;
-      setToast('ok', 'Cambios guardados (demo, solo en memoria).');
+      setToast('ok', 'Cambios guardados en esta sesión.');
       estado.modal = null;
       _enviando = false;
       renderDetalle(m);
@@ -514,12 +471,12 @@
       estado: est,
       archivado: false
     };
-    window.CEINZ_MOCK_MATERIALES = window.CEINZ_MOCK_MATERIALES || [];
-    window.CEINZ_MOCK_MATERIALES.unshift(nuevo);
+    window.CEINZ_MATERIALES = window.CEINZ_MATERIALES || [];
+    window.CEINZ_MATERIALES.unshift(nuevo);
     estado.modal = null;
     estado.editId = nuevo.id;
     _enviando = false;
-    setToast('ok', 'Material registrado (demo, solo en memoria).');
+    setToast('ok', 'Material registrado en esta sesión.');
     renderDetalle(nuevo);
   }
   document.addEventListener('keydown', function (ev) {

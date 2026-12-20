@@ -5,7 +5,7 @@
  * Modos:
  * - En HtmlService de Apps Script: si existe google.script.run, se usa run.api(request) con Promesa.
  * - Si no, y hay window.CEINZ_CONFIG.apiUrl, se hace POST JSON (text/plain) como en EXPOBIO.
- * - Si no hay ninguno, las llamadas rechazan con error claro (la UI puede usar modo mock).
+ * - Si no hay ninguno, las llamadas rechazan con error claro.
  */
 (function () {
   'use strict';
