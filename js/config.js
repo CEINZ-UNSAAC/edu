@@ -7,7 +7,7 @@
 window.CEINZ_CONFIG = Object.assign(
   {
     // Ejemplo: 'https://script.google.com/macros/s/AKfy.../exec'
-    apiUrl: 'https://script.google.com/macros/s/AKfycbyk_VGpNYBjvNd7rp1l_4Rx04hQIEYHQEJdgfrLWk32iEf5kSPm5nqJnIPbK47BMZmU3w/exec',
+    apiUrl: '',
     // 'mock' = datos simulados (UI). 'real' = intenta llamar backend (requiere google.script.run o apiUrl configurado).
     materialesDataMode: 'mock'
   },
