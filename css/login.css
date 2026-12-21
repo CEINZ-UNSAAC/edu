@@ -8,8 +8,10 @@
   background: var(--ceinz-fondo);
   position: relative;
 }
+/* Respaldo oscuro en html (no en body) para que no tape la imagen de fondo. */
+html { background: #111; }
 .login-cuerpo--con-fondo {
-  background: #000;
+  background: transparent;
 }
 .login-fondo {
   position: fixed;
@@ -20,7 +22,7 @@
   background-position: center;
   background-repeat: no-repeat;
   opacity: 1;
-  z-index: -1; /* siempre detrás del contenido, sin competir con stacking contexts */
+  z-index: 0; /* detrás del contenido (z-index:2) pero delante del fondo del body */
   pointer-events: none;
 }
 .login-fondo::after {

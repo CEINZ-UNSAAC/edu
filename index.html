@@ -64,6 +64,9 @@
       </form>
 
       <p class="login-nota">Acceso con credenciales registradas en el sistema.</p>
+      <div class="login-acciones-carnet">
+        <button type="button" class="btn-secundario btn-ancho" id="btnVerMiCarnet">Ver mi carnet</button>
+      </div>
     </section>
 
     <!-- Lado derecho: carnet de la cuenta autenticada -->
@@ -136,28 +139,32 @@
         showError('Sesión cerrada.');
       });
 
-      form.addEventListener('submit', async function (e) {
-        e.preventDefault();
+      async function hacerLogin(){
         showError('');
         if (acciones) acciones.style.display='none';
         var u = (document.getElementById('loginUsuario').value || '').trim();
         var p = document.getElementById('loginClave').value || '';
         if (!u || !p) { showError('Ingresa usuario y contraseña.'); return; }
         btn.disabled = true; btn.textContent = 'Ingresando...';
+        var btnCarnet = document.getElementById('btnVerMiCarnet');
+        if (btnCarnet) btnCarnet.disabled = true;
         try {
           var res = await CEINZAuth.login(u, p);
           mostrarCarnet(res.credencial, res.user);
-          btn.textContent = 'Ingresar';
         } catch (err) {
           if (stage) {
             stage.innerHTML='<div class="login-carnet-vacio"><p class="login-error">'+((err&&err.message)?err.message:'No se pudo iniciar sesión.')+'</p></div>';
           }
           showError(err && err.message ? err.message : 'No se pudo iniciar sesión.');
-          btn.textContent = 'Ingresar';
         } finally {
-          btn.disabled = false;
+          btn.disabled = false; btn.textContent = 'Ingresar';
+          if (btnCarnet) btnCarnet.disabled = false;
         }
-      });
+      }
+
+      form.addEventListener('submit', function (e) { e.preventDefault(); hacerLogin(); });
+      var btnCarnet = document.getElementById('btnVerMiCarnet');
+      if (btnCarnet) btnCarnet.addEventListener('click', hacerLogin);
     })();
   </script>
 </body>
