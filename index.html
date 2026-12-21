@@ -10,6 +10,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/login.css">
+  <script>
+    // Fondo aleatorio de las imágenes de adorno (solo se usa en el login).
+    (function () {
+      var fondos = [
+        'assets/img/bg-login.jpg',
+        'assets/img/hero-panel.jpg',
+        'assets/img/section-bg.jpg'
+      ];
+      var elegido = fondos[Math.floor(Math.random() * fondos.length)];
+      // Se inyecta el CSS antes de pintar: el fondo ya viene con la imagen elegida.
+      document.write('<style>.login-fondo{background-image:url("' + elegido + '")!important;}</style>');
+    })();
+  </script>
 </head>
 <body class="login-cuerpo login-cuerpo--con-fondo">
   <div class="login-fondo" aria-hidden="true"></div>

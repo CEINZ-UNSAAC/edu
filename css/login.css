@@ -14,6 +14,7 @@
 .login-fondo {
   position: fixed;
   inset: 0;
+  background-color: #111; /* respaldo: evita parpadeo blanco mientras carga la imagen */
   background-image: url('../assets/img/bg-login.jpg');
   background-size: cover;
   background-position: center;
@@ -24,26 +25,20 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.10), rgba(255,255,255,0.25));
+  background: linear-gradient(to bottom, rgba(0,0,0,0.10), rgba(0,0,0,0.25));
 }
-.login-cuerpo--con-fondo .login-caja {
+/* El contenido siempre por encima del fondo (antes se usaba .login-caja y quedaba oculto). */
+.login-shell {
   position: relative;
   z-index: 1;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(4px);
 }
-html[data-tema="oscuro"] .login-cuerpo--con-fondo .login-caja {
-  background: rgba(0, 0, 0, 0.78);
+html[data-tema="oscuro"] .login-shell {
+  background: rgba(0, 0, 0, 0.82);
   border-color: rgba(255, 255, 255, 0.22);
 }
-.login-caja {
-  width: 100%;
-  max-width: 440px;
-  background: var(--ceinz-fondo);
-  border: 1px solid var(--ceinz-borde);
-  border-radius: 16px;
-  padding: 32px 28px;
-  box-shadow: var(--ceinz-sombra);
+html[data-tema="claro"] .login-shell {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
 }
 .login-logotipo {
   display: flex;
@@ -77,13 +72,11 @@ html[data-tema="oscuro"] .login-logo-img--oscuro { display: block; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
-  background: var(--ceinz-fondo);
   border: 1px solid var(--ceinz-borde);
   border-radius: 18px;
   box-shadow: var(--ceinz-sombra);
   overflow: hidden;
 }
-html[data-tema="oscuro"] .login-shell { background: rgba(0,0,0,0.78); }
 .login-panel {
   padding: 30px 28px;
   display: flex;
