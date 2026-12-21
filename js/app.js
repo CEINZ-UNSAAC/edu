@@ -58,6 +58,7 @@
     if (id === 'galeria' && window.CEINZGaleriaUI && window.CEINZGaleriaUI.init) window.CEINZGaleriaUI.init();
     if (id === 'catalogo' && window.CEINZCatalogoUI && window.CEINZCatalogoUI.init) window.CEINZCatalogoUI.init();
     if (id === 'credenciales' && window.CEINZCredencialesUI && window.CEINZCredencialesUI.init) window.CEINZCredencialesUI.init();
+    if (id === 'cuentas' && window.CEINZCuentasUI && window.CEINZCuentasUI.init) window.CEINZCuentasUI.init();
 
     if (id === 'inicio') actualizarContadores();
   }
