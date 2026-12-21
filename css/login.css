@@ -18,8 +18,10 @@
   background-image: url('../assets/img/bg-login.jpg');
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   opacity: 1;
-  z-index: 0;
+  z-index: -1; /* siempre detrás del contenido, sin competir con stacking contexts */
+  pointer-events: none;
 }
 .login-fondo::after {
   content: '';
@@ -27,18 +29,17 @@
   inset: 0;
   background: linear-gradient(to bottom, rgba(0,0,0,0.10), rgba(0,0,0,0.25));
 }
-/* El contenido siempre por encima del fondo (antes se usaba .login-caja y quedaba oculto). */
+/* El contenido siempre por encima del fondo. Sin backdrop-filter (evita contextos de apilado). */
 .login-shell {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 html[data-tema="oscuro"] .login-shell {
-  background: rgba(0, 0, 0, 0.82);
+  background: rgba(0, 0, 0, 0.86);
   border-color: rgba(255, 255, 255, 0.22);
 }
 html[data-tema="claro"] .login-shell {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.96);
 }
 .login-logotipo {
   display: flex;

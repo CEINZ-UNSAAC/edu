@@ -11,16 +11,26 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/login.css">
   <script>
-    // Fondo aleatorio de las imágenes de adorno (solo se usa en el login).
+    // Fondo aleatorio con imágenes de calidad (solo se usa en el login).
+    // Se inyecta un <style> antes de pintar para que no haya parpadeo ni se tape el contenido.
     (function () {
       var fondos = [
-        'assets/img/bg-login.jpg',
-        'assets/img/hero-panel.jpg',
-        'assets/img/section-bg.jpg'
+        'assets/img/fondos/fondo-01.jpg',
+        'assets/img/fondos/fondo-02.jpg',
+        'assets/img/fondos/fondo-03.jpg',
+        'assets/img/fondos/fondo-04.jpg',
+        'assets/img/fondos/fondo-05.jpg',
+        'assets/img/fondos/fondo-06.jpg',
+        'assets/img/fondos/fondo-07.jpg',
+        'assets/img/fondos/fondo-08.jpg',
+        'assets/img/fondos/fondo-09.jpg',
+        'assets/img/fondos/fondo-10.jpg',
+        'assets/img/fondos/fondo-11.jpg'
       ];
       var elegido = fondos[Math.floor(Math.random() * fondos.length)];
-      // Se inyecta el CSS antes de pintar: el fondo ya viene con la imagen elegida.
-      document.write('<style>.login-fondo{background-image:url("' + elegido + '")!important;}</style>');
+      var style = document.createElement('style');
+      style.textContent = '.login-fondo{background-image:url("' + elegido + '")!important;}';
+      document.head.appendChild(style);
     })();
   </script>
 </head>
