@@ -101,9 +101,11 @@ html[data-tema="oscuro"] .login-panel--carnet { background: rgba(255,255,255,0.0
 .login-carnet-stage {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 260px;
+  min-height: 320px;
+  gap: 8px;
 }
 .login-carnet-vacio {
   text-align: center;
