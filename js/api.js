@@ -59,11 +59,11 @@
       return Promise.reject(new Error('No hay backend configurado: define google.script.run (HtmlService) o CEINZ_CONFIG.apiUrl.'));
     }
 
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(request)
-    }).then(function (res) {
+    // Apps Script redirige (302) los POST del Web App y el navegador los convierte en GET,
+    // perdiendo el body. Usamos GET con ?request=<json> (soportado por doGet) para evitarlo.
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    var target = url + sep + 'request=' + encodeURIComponent(JSON.stringify(request)) + '&cb=' + Date.now();
+    return fetch(target, { method: 'GET', cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('Error de red: ' + res.status);
       return res.json();
     }).then(normalizarRespuesta);
