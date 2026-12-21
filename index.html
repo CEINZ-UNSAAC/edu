@@ -139,9 +139,9 @@
         showError('Sesión cerrada.');
       });
 
-      async function hacerLogin(){
+      async function hacerLogin(irAlPanel){
         showError('');
-        if (acciones) acciones.style.display='none';
+        if (!irAlPanel && acciones) acciones.style.display='none';
         var u = (document.getElementById('loginUsuario').value || '').trim();
         var p = document.getElementById('loginClave').value || '';
         if (!u || !p) { showError('Ingresa usuario y contraseña.'); return; }
@@ -150,6 +150,7 @@
         if (btnCarnet) btnCarnet.disabled = true;
         try {
           var res = await CEINZAuth.login(u, p);
+          if (irAlPanel) { CEINZAuth.goPanel(); return; }
           mostrarCarnet(res.credencial, res.user);
         } catch (err) {
           if (stage) {
@@ -162,9 +163,10 @@
         }
       }
 
-      form.addEventListener('submit', function (e) { e.preventDefault(); hacerLogin(); });
+      // "Ingresar" entra al panel (comportamiento habitual); "Ver mi carnet" solo muestra la tarjeta.
+      form.addEventListener('submit', function (e) { e.preventDefault(); hacerLogin(true); });
       var btnCarnet = document.getElementById('btnVerMiCarnet');
-      if (btnCarnet) btnCarnet.addEventListener('click', hacerLogin);
+      if (btnCarnet) btnCarnet.addEventListener('click', function () { hacerLogin(false); });
     })();
   </script>
 </body>
