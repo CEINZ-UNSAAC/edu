@@ -39,7 +39,6 @@
     </form>
 
     <p class="login-nota">Acceso con credenciales registradas en el sistema.</p>
-    <p style="text-align:center;margin-top:8px;"><button type="button" id="btnLimpiarSesion" class="btn-enlace" style="font-size:12px;">Cerrar sesión / limpiar acceso</button></p>
   </main>
 
   <script src="js/config.js"></script>
@@ -53,8 +52,6 @@
       var btn = document.getElementById('btnIngresar');
       function showError(msg) { errorEl.textContent = msg || ''; errorEl.style.display = msg ? 'block' : 'none'; }
       showError('');
-      var limpiar = document.getElementById('btnLimpiarSesion');
-      if (limpiar) limpiar.addEventListener('click', function(){ CEINZAuth.clearSession(); showError('Sesión local limpiada. Vuelve a ingresar.'); });
 
       // si ya hay sesión válida, ir al panel
       CEINZAuth.me().then(function (user) { if (user) CEINZAuth.goPanel(); }).catch(function () {});
@@ -62,8 +59,6 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         showError('');
-      var limpiar = document.getElementById('btnLimpiarSesion');
-      if (limpiar) limpiar.addEventListener('click', function(){ CEINZAuth.clearSession(); showError('Sesión local limpiada. Vuelve a ingresar.'); });
         var u = (document.getElementById('loginUsuario').value || '').trim();
         var p = document.getElementById('loginClave').value || '';
         if (!u || !p) { showError('Ingresa usuario y contraseña.'); return; }

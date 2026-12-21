@@ -44,27 +44,49 @@
     return 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&data='+data;
   }
 
-  /** Reduce cualquier imagen a JPEG base64 pequeño (máx. 320px, calidad 0.72). */
+  /** Reduce imágenes pesadas a JPEG base64 pequeño (máx. 320px). Usa createImageBitmap si existe. */
   function reducirImagen(file, callback){
     if (!file || !/^image\//.test(file.type)) { callback(new Error('Selecciona una imagen.')); return; }
+
+    function pintar(imgSource, w0, h0){
+      var max = 320;
+      var escala = Math.min(1, max / Math.max(w0, h0));
+      var w = Math.max(1, Math.round(w0*escala));
+      var h = Math.max(1, Math.round(h0*escala));
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(imgSource, 0, 0, w, h);
+      var calidades = [0.72, 0.6, 0.5, 0.4, 0.3];
+      var data = '';
+      for (var i=0; i<calidades.length; i++){
+        data = canvas.toDataURL('image/jpeg', calidades[i]);
+        if (data.length < 120000) break; // ~90KB en base64
+      }
+      callback(null, data);
+    }
+
+    if (typeof createImageBitmap === 'function') {
+      createImageBitmap(file).then(function(bitmap){
+        try { pintar(bitmap, bitmap.width, bitmap.height); }
+        catch (e) { callback(new Error('No se pudo reducir la imagen.')); }
+        finally { if (bitmap.close) bitmap.close(); }
+      }).catch(function(){
+        fallbackFileReader(file, pintar, callback);
+      });
+      return;
+    }
+    fallbackFileReader(file, pintar, callback);
+  }
+
+  function fallbackFileReader(file, pintar, callback){
     var reader = new FileReader();
     reader.onerror = function(){ callback(new Error('No se pudo leer la imagen.')); };
     reader.onload = function(ev){
       var img = new Image();
       img.onerror = function(){ callback(new Error('No se pudo procesar la imagen.')); };
-      img.onload = function(){
-        var max = 320;
-        var escala = Math.min(1, max / Math.max(img.width, img.height));
-        var w = Math.max(1, Math.round(img.width*escala));
-        var h = Math.max(1, Math.round(img.height*escala));
-        var canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
-        ctx.drawImage(img,0,0,w,h);
-        var data = canvas.toDataURL('image/jpeg', 0.72);
-        callback(null, data);
-      };
+      img.onload = function(){ pintar(img, img.width, img.height); };
       img.src = String(ev.target && ev.target.result || '');
     };
     reader.readAsDataURL(file);
@@ -123,6 +145,7 @@
       detalle =
         '<div class="cred-detalle-acciones">'+
           (puedoGestionar()?'<button type="button" class="btn-secundario btn-chico" id="credBtnNuevaRapida">+ Nueva credencial</button>':'')+
+          (puedoGestionar()?'<button type="button" class="btn-secundario btn-chico" id="credBtnEditar">Editar credencial'+(esSuper()?' y cuenta':'')+'</button>':'')+
         '</div>'+
         '<div class="cred-preview-wrap">'+
           '<div class="cred-card cred-card--mejorada" aria-label="Credencial">'+
@@ -213,6 +236,54 @@
           '<button type="button" class="btn-secundario" id="credFormCancel">Cancelar</button></div>'+
         '</form></div></div>';
     }
+    if (modal.tipo==='editar'){
+      var c=modal.cred||{};
+      var cuenta=c.cuenta||null;
+      var extra='';
+      if (esSuper() && cuenta){
+        var roles3=rolesPermitidos();
+        var opts3=roles3.map(function(x){return '<option value="'+x+'"'+(x===cuenta.role?' selected':'')+'>'+x+'</option>';}).join('');
+        extra='<hr style="border:none;border-top:1px solid var(--ceinz-borde);margin:14px 0;">'+
+          '<h4 style="margin:0 0 10px;font-size:14px;color:var(--ceinz-texto);">Cuenta vinculada (solo SUPERADMIN)</h4>'+
+          '<div class="form-fila">'+
+            '<label class="campo"><span>Usuario</span><input id="eUsuario" maxlength="60" value="'+esc(cuenta.username||'')+'"></label>'+
+            '<label class="campo"><span>Nueva contraseña (vacío = no cambiar)</span><input id="ePassword" maxlength="200" placeholder="Opcional"></label>'+
+          '</div>'+
+          '<div class="form-fila">'+
+            '<label class="campo"><span>Rol</span><select id="eRol">'+opts3+'</select></label>'+
+            '<label class="campo"><span>Estado</span><select id="eStatus"><option value="active"'+(cuenta.status==='active'?' selected':'')+'>Activa</option><option value="inactive"'+(cuenta.status==='inactive'?' selected':'')+'>Inactiva</option></select></label>'+
+          '</div>'+
+          '<fieldset class="campo" style="border:1px solid var(--ceinz-borde);border-radius:10px;padding:10px 12px;">'+
+            '<legend style="font-size:12px;color:var(--ceinz-texto-sec);padding:0 6px;">Permisos</legend>'+
+            '<label style="margin-right:14px;"><input type="checkbox" id="eVer"'+(cuenta.permisos&&cuenta.permisos.ver?' checked':'')+'> Ver</label>'+
+            '<label style="margin-right:14px;"><input type="checkbox" id="eCrear"'+(cuenta.permisos&&cuenta.permisos.crear?' checked':'')+'> Crear</label>'+
+            '<label style="margin-right:14px;"><input type="checkbox" id="eEditar"'+(cuenta.permisos&&cuenta.permisos.editar?' checked':'')+'> Editar</label>'+
+            '<label><input type="checkbox" id="eEliminar"'+(cuenta.permisos&&cuenta.permisos.eliminar?' checked':'')+'> Eliminar</label>'+
+          '</fieldset>';
+      }
+      return '<div class="cred-modal-backdrop" id="credModalBg" role="dialog" aria-modal="true">'+
+        '<div class="cred-modal cred-modal--form"><h3 class="panel-detalle-titulo">Editar credencial</h3>'+
+        '<form id="credForm">'+
+          '<div class="form-fila">'+
+            '<label class="campo"><span>Nombre completo</span><input id="eNombre" required maxlength="120" value="'+esc(c.nombre||'')+'"></label>'+
+            '<label class="campo"><span>Cargo</span><input id="eCargo" maxlength="80" value="'+esc(c.cargo||'')+'"></label>'+
+          '</div>'+
+          '<div class="form-fila">'+
+            '<label class="campo"><span>DNI</span><input id="eDni" maxlength="30" value="'+esc(c.dni||'')+'"></label>'+
+            '<label class="campo"><span>Código</span><input id="eCodigo" maxlength="60" value="'+esc(c.codigo||'')+'"></label>'+
+          '</div>'+
+          '<div class="form-fila">'+
+            '<label class="campo"><span>Emisión</span><input id="eEmision" type="date" value="'+esc(c.emision||'')+'"></label>'+
+            '<label class="campo"><span>Vigencia</span><input id="eVence" type="date" value="'+esc(c.vencimiento||'')+'"></label>'+
+          '</div>'+
+          '<label class="campo"><span>Estado credencial</span><select id="eEstadoCred">'+ESTADOS.map(function(x){return '<option'+(x===(c.estado||'activo')?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
+          '<label class="campo"><span>Cambiar foto (se reduce automáticamente)</span><input id="eFoto" type="file" accept="image/*"><span class="nota-ui" id="eFotoNota" style="margin-top:4px;">Dejar vacío para conservar la actual</span></label>'+
+          extra+
+          '<div id="credFormMsg" class="nota-ui" style="margin-top:8px;"></div>'+
+          '<div class="form-acciones"><button type="submit" class="btn-primario" id="credFormGuardar">Guardar cambios</button>'+
+          '<button type="button" class="btn-secundario" id="credFormCancel">Cancelar</button></div>'+
+        '</form></div></div>';
+    }
     return '';
   }
 
@@ -261,6 +332,13 @@
       if(!actual) return;
       modal={tipo:'cuenta',cred:actual}; render();
     });
+    var btnEditar=document.getElementById('credBtnEditar');
+    if(btnEditar) btnEditar.addEventListener('click',function(){
+      if(!puedoGestionar()) return;
+      var actual=integrantes.filter(function(x){return x.id===seleccionadoId;})[0]||null;
+      if(!actual) return;
+      _fotoReduced=''; modal={tipo:'editar',cred:actual}; render();
+    });
     var rec=document.getElementById('credBtnRecargar'); if(rec) rec.addEventListener('click',cargar);
 
     var bg=document.getElementById('credModalBg');
@@ -283,17 +361,22 @@
     var rol=document.getElementById('fRol'); if(rol) rol.addEventListener('change',syncPerms);
     syncPerms();
 
-    var foto=document.getElementById('fFoto');
-    if(foto) foto.addEventListener('change',function(){
-      var file=foto.files&&foto.files[0]; if(!file) return;
-      var nota=document.getElementById('fFotoNota'); if(nota) nota.textContent='Reduciendo imagen...';
-      reducirImagen(file,function(err,data){
-        if(err){ if(nota) nota.textContent=err.message; _fotoReduced=''; return; }
-        _fotoReduced=data;
-        var kb=Math.round((data.length*0.75)/1024);
-        if(nota) nota.textContent='Lista · ~'+kb+' KB (reduce automáticamente)';
+    function conFoto(idInput, idNota){
+      var foto=document.getElementById(idInput);
+      if(!foto) return;
+      foto.addEventListener('change',function(){
+        var file=foto.files&&foto.files[0]; if(!file) return;
+        var nota=document.getElementById(idNota); if(nota) nota.textContent='Reduciendo imagen...';
+        reducirImagen(file,function(err,data){
+          if(err){ if(nota) nota.textContent=err.message; _fotoReduced=''; return; }
+          _fotoReduced=data;
+          var kb=Math.round((data.length*0.75)/1024);
+          if(nota) nota.textContent='Lista · ~'+kb+' KB (reduce automáticamente)';
+        });
       });
-    });
+    }
+    conFoto('fFoto','fFotoNota');
+    conFoto('eFoto','eFotoNota');
 
     var form=document.getElementById('credForm');
     if(form) form.addEventListener('submit',async function(ev){
@@ -303,7 +386,39 @@
       if(btn){ btn.disabled=true; btn.textContent='Guardando...'; }
       if(msg) msg.textContent='';
       try {
-        if (modal.tipo==='cuenta'){
+        if (modal.tipo==='editar'){
+          var c=modal.cred;
+          var payloadE={
+            id:c.id, version:c.version,
+            nombre:(document.getElementById('eNombre').value||'').trim(),
+            cargo:(document.getElementById('eCargo').value||'').trim(),
+            dni:(document.getElementById('eDni').value||'').trim(),
+            codigo:(document.getElementById('eCodigo').value||'').trim(),
+            emision:document.getElementById('eEmision').value,
+            vencimiento:document.getElementById('eVence').value,
+            estado:document.getElementById('eEstadoCred').value
+          };
+          if(_fotoReduced) payloadE.foto=_fotoReduced;
+          if(!payloadE.nombre) throw new Error('El nombre es obligatorio.');
+          if (esSuper() && c.cuenta){
+            payloadE.userVersion=c.cuenta.version;
+            payloadE.username=(document.getElementById('eUsuario').value||'').trim();
+            payloadE.password=document.getElementById('ePassword').value||'';
+            payloadE.role=document.getElementById('eRol').value;
+            payloadE.status=document.getElementById('eStatus').value;
+            payloadE.permisos={
+              ver:!!document.getElementById('eVer').checked,
+              crear:!!document.getElementById('eCrear').checked,
+              editar:!!document.getElementById('eEditar').checked,
+              eliminar:!!document.getElementById('eEliminar').checked
+            };
+            if(!payloadE.username) throw new Error('El usuario es obligatorio.');
+          }
+          var respE=await ejecutar('credentials.update',payloadE);
+          var tempE=respE&&respE.data&&respE.data.tempPassword;
+          modal=null; await cargar();
+          if(tempE) window.alert('Contraseña actualizada.\nUsuario: '+(c.cuenta&&c.cuenta.username||'')+'\nNueva contraseña: '+tempE+'\n\nGuárdala en un lugar seguro.');
+        } else if (modal.tipo==='cuenta'){
           var payloadC={
             credentialId: modal.cred.id,
             username:(document.getElementById('fUsuario').value||'').trim(),

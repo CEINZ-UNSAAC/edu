@@ -101,6 +101,22 @@
     var btnPing = document.getElementById('btnProbarApi');
     if (btnPing) btnPing.addEventListener('click', probarApi);
 
+    var btnDiag = document.getElementById('btnDiag');
+    if (btnDiag) btnDiag.addEventListener('click', function () {
+      var out = document.getElementById('diagEstado');
+      if (!out) return;
+      out.style.display = 'block';
+      out.textContent = 'consultando...';
+      window.CEINZApi.llamar('diag.status').then(function (r) {
+        if (!r || !r.ok) { out.textContent = 'error: ' + ((r && r.error && r.error.message) || 'sin respuesta'); return; }
+        var d = r.data || {};
+        var tablas = Object.keys(d.sheets || {}).map(function (k) { return k + '=' + (d.sheets[k] ? 'OK' : 'FALTA'); }).join(', ');
+        out.textContent = 'Tablas: ' + tablas + ' · root=' + (d.rootConfigured ? 'OK' : 'FALTA') + '. ' + (d.hint || '');
+      }).catch(function (e) {
+        out.textContent = 'error de red: ' + (e && e.message ? e.message : String(e));
+      });
+    });
+
     mostrarSeccion('inicio');
     actualizarContadores();
   });
