@@ -59,11 +59,17 @@
       return Promise.reject(new Error('No hay backend configurado: define google.script.run (HtmlService) o CEINZ_CONFIG.apiUrl.'));
     }
 
-    // Apps Script redirige (302) los POST del Web App y el navegador los convierte en GET,
-    // perdiendo el body. Usamos GET con ?request=<json> (soportado por doGet) para evitarlo.
+    var body = JSON.stringify(request);
+    // Llamadas pequeñas: GET con ?request=<json> (evita el redirect 302 del Web App).
+    // Payloads grandes (foto en base64): la URL excede el límite del navegador y fetch
+    // falla con NetworkError, así que se envían por POST (el body no tiene ese límite).
+    var grande = body.length > 8000;
     var sep = url.indexOf('?') >= 0 ? '&' : '?';
-    var target = url + sep + 'request=' + encodeURIComponent(JSON.stringify(request)) + '&cb=' + Date.now();
-    return fetch(target, { method: 'GET', cache: 'no-store' }).then(function (res) {
+    var target = grande ? url : (url + sep + 'request=' + encodeURIComponent(body) + '&cb=' + Date.now());
+    var init = grande
+      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }
+      : { method: 'GET', cache: 'no-store' };
+    return fetch(target, init).then(function (res) {
       if (!res.ok) throw new Error('Error de red: ' + res.status);
       return res.json();
     }).then(normalizarRespuesta);

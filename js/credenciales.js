@@ -85,16 +85,19 @@
       var escala = Math.min(1, max / Math.max(w0, h0));
       var w = Math.max(1, Math.round(w0*escala));
       var h = Math.max(1, Math.round(h0*escala));
-      var canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      var ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
-      ctx.drawImage(imgSource, 0, 0, w, h);
-      var calidades = [0.72, 0.6, 0.5, 0.4, 0.3];
       var data = '';
-      for (var i=0; i<calidades.length; i++){
-        data = canvas.toDataURL('image/jpeg', calidades[i]);
-        if (data.length < 120000) break; // ~90KB en base64
+      // El backend limita la petición a 100000 caracteres; dejamos margen para el resto del payload.
+      var LIMITE = 60000;
+      for (var intento = 0; intento < 8; intento++) {
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(imgSource, 0, 0, w, h);
+        data = canvas.toDataURL('image/jpeg', 0.72);
+        if (data.length < LIMITE) break;
+        w = Math.max(1, Math.round(w * 0.8));
+        h = Math.max(1, Math.round(h * 0.8));
       }
       callback(null, data);
     }
