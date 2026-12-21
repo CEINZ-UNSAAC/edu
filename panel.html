@@ -32,7 +32,6 @@
         <button class="nav-item" type="button" data-seccion="galeria">Galería</button>
         <button class="nav-item" type="button" data-seccion="catalogo">Catálogo (insectos)</button>
         <button class="nav-item" type="button" data-seccion="credenciales">Credenciales</button>
-        <button class="nav-item oculto" type="button" data-seccion="cuentas" id="navCuentas">Cuentas</button>
       </nav>
       <div class="panel-pie-lateral">
         <div class="panel-usuario">
@@ -161,23 +160,12 @@
           <div class="section-hero-inner">
             <span class="hero-kicker">Identidad institucional</span>
             <h1 class="seccion-titulo" style="margin:0;">Credenciales</h1>
-            <p class="seccion-sub" style="margin:6px 0 0;">Carnets digitales para integrantes del proyecto CEINZ Educación.</p>
+            <p class="seccion-sub" style="margin:6px 0 0;">Crea el carnet y, si lo necesita, su cuenta de acceso vinculada. Las cuentas siempre nacen de una credencial.</p>
           </div>
         </div>
         <div id="credRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
       </section>
 
-      <section class="seccion-panel oculto" id="sec-cuentas" data-seccion-panel="cuentas">
-        <div class="section-hero">
-          <div class="section-hero-bg" aria-hidden="true"></div>
-          <div class="section-hero-inner">
-            <span class="hero-kicker">Administración</span>
-            <h1 class="seccion-titulo" style="margin:0;">Cuentas y accesos</h1>
-            <p class="seccion-sub" style="margin:6px 0 0;">Crear cuentas vinculadas a credenciales y definir permisos por usuario.</p>
-          </div>
-        </div>
-        <div id="cuentasRoot" class="materiales-root"><p class="bloque-sub">Cargando interfaz…</p></div>
-      </section>
     </main>
   </div>
 
@@ -190,7 +178,6 @@
   <script src="js/galeria.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/credenciales.js"></script>
-  <script src="js/cuentas.js"></script>
   <script src="js/app.js"></script>
   <script>
     (function () {
@@ -202,8 +189,6 @@
           var r = document.getElementById('panelUsuarioRol');
           if (n) n.textContent = user.username || 'Usuario';
           if (r) r.textContent = (user.role || 'Sesión activa');
-          var nav = document.getElementById('navCuentas');
-          if (nav && (user.role === 'SUPERADMIN' || user.role === 'ADMIN')) nav.classList.remove('oculto');
         });
         var btnSalir = document.getElementById('btnSalir');
         if (btnSalir) btnSalir.addEventListener('click', async function () {
