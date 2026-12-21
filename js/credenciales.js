@@ -36,12 +36,44 @@
   function iniciales(n){ return String(n||'').trim().split(/\s+/).slice(0,2).map(function(x){return (x[0]||'').toUpperCase();}).join('') || 'C'; }
   function avatarHtml(c, cls){
     cls = cls || 'cred-avatar';
-    if (c && c.foto) return '<img class="'+cls+'" src="'+c.foto+'" alt="Foto de '+esc(c.nombre)+'">';
-    return '<div class="'+cls+' '+cls+'--iniciales" aria-hidden="true">'+esc(iniciales(c&&c.nombre))+'</div>';
+    if (c && c.foto) {
+      var imgCls = (cls === 'cred-list-avatar') ? cls : cls;
+      return '<img class="'+imgCls+'" src="'+esc(c.foto)+'" alt="Foto de '+esc(c.nombre)+'">';
+    }
+    return '<div class="'+cls+' cred-iniciales" aria-hidden="true">'+esc(iniciales(c&&c.nombre))+'</div>';
   }
   function qrUrl(codigo){
     var data=encodeURIComponent('CEINZ|'+(codigo||'SIN-CODIGO'));
     return 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=0&data='+data;
+  }
+
+  /** Tarjeta de carnet reutilizable (panel y vista pública). Proporción fija, sin distorsión. */
+  function cardHtml(c, opts){
+    opts = opts || {};
+    var cuentaHtml = opts.cuentaHtml || '';
+    var publica = !!opts.publica;
+    return '<div class="cred-card cred-card--mejorada'+(publica?' cred-card--publica':'')+'" aria-label="Credencial">'+
+      '<div class="cred-card-top">'+
+        '<div class="cred-card-brand"><span class="cred-card-brand-name">CEINZ</span><span class="cred-card-brand-sub">Educación · Entomología</span></div>'+
+        (opts.sinEstado?'':'<div class="cred-card-top-right"><span class="cred-estado '+estadoClase(c.estado)+'">'+estadoLabel(c.estado)+'</span></div>')+
+      '</div>'+
+      '<div class="cred-card-body">'+
+        '<div class="cred-card-foto">'+avatarHtml(c,'cred-foto')+'</div>'+
+        '<div class="cred-card-datos">'+
+          '<div class="cred-card-nombre">'+esc(c.nombre)+'</div>'+
+          '<div class="cred-card-cargo">'+esc(c.cargo||'Integrante')+'</div>'+
+          cuentaHtml+
+          '<dl class="cred-card-meta">'+
+            (publica?'':'<div><dt>DNI</dt><dd>'+esc(c.dni||'—')+'</dd></div>')+
+            '<div><dt>Código</dt><dd>'+esc(c.codigo||'—')+'</dd></div>'+
+            '<div><dt>Emisión</dt><dd>'+fmtFecha(c.emision)+'</dd></div>'+
+            '<div><dt>Vigencia</dt><dd>'+fmtFecha(c.vencimiento)+'</dd></div>'+
+          '</dl>'+
+        '</div>'+
+        '<div class="cred-qr-wrap"><img src="'+qrUrl(c.codigo)+'" alt="QR '+esc(c.codigo||'')+'" class="cred-qr-img"><div class="cred-qr-caption">QR ilustrativo</div></div>'+
+      '</div>'+
+      '<div class="cred-card-foot"><span>Uso institucional · CEINZ Educación</span><span class="cred-card-foot-id">'+esc(c.codigo||'')+'</span></div>'+
+    '</div>';
   }
 
   /** Reduce imágenes pesadas a JPEG base64 pequeño (máx. 320px). Usa createImageBitmap si existe. */
@@ -148,25 +180,7 @@
           (puedoGestionar()?'<button type="button" class="btn-secundario btn-chico" id="credBtnEditar">Editar credencial'+(esSuper()?' y cuenta':'')+'</button>':'')+
         '</div>'+
         '<div class="cred-preview-wrap">'+
-          '<div class="cred-card cred-card--mejorada" aria-label="Credencial">'+
-            '<div class="cred-card-top"><div class="cred-card-brand"><span class="cred-card-brand-name">CEINZ</span><span class="cred-card-brand-sub">Educación · Entomología</span></div><div class="cred-card-top-right"><span class="cred-estado '+estadoClase(sel.estado)+'">'+estadoLabel(sel.estado)+'</span></div></div>'+
-            '<div class="cred-card-body">'+
-              '<div class="cred-card-foto">'+avatarHtml(sel,'cred-foto')+'</div>'+
-              '<div class="cred-card-datos">'+
-                '<div class="cred-card-nombre">'+esc(sel.nombre)+'</div>'+
-                '<div class="cred-card-cargo">'+esc(sel.cargo||'Integrante')+'</div>'+
-                cuentaHtml+
-                '<dl class="cred-card-meta">'+
-                  '<div><dt>Código</dt><dd>'+esc(sel.codigo||'—')+'</dd></div>'+
-                  '<div><dt>DNI</dt><dd>'+esc(sel.dni||'—')+'</dd></div>'+
-                  '<div><dt>Emisión</dt><dd>'+fmtFecha(sel.emision)+'</dd></div>'+
-                  '<div><dt>Vigencia</dt><dd>'+fmtFecha(sel.vencimiento)+'</dd></div>'+
-                '</dl>'+
-              '</div>'+
-              '<div class="cred-qr-wrap"><img src="'+qrUrl(sel.codigo)+'" alt="QR '+esc(sel.codigo||'')+'" class="cred-qr-img"><div class="cred-qr-caption">QR ilustrativo</div></div>'+
-            '</div>'+
-            '<div class="cred-card-foot"><span>Uso institucional · CEINZ Educación</span><span class="cred-card-foot-id">'+esc(sel.codigo||'')+'</span></div>'+
-          '</div>'+
+          cardHtml(sel, { cuentaHtml: cuentaHtml })+
           '<p class="nota-ui" style="margin:10px 0 0;">Carnet vinculado a una cuenta de acceso. La foto se guarda reducida automáticamente. QR ilustrativo.</p>'+
         '</div>';
     } else {
@@ -480,6 +494,6 @@
 
   async function init(){ await cargar(); }
 
-  window.CEINZCredenciales={renderizar:render};
+  window.CEINZCredenciales={renderizar:render,cardHtml:cardHtml,estadoClase:estadoClase,estadoLabel:estadoLabel,fmtFecha:fmtFecha,avatarHtml:avatarHtml};
   window.CEINZCredencialesUI={init:init,render:render,cargar:cargar};
 })();

@@ -758,58 +758,12 @@ html[data-tema="oscuro"] .doc-modal-overlay { background: rgba(0,0,0,0.72); }
   background: transparent; color: var(--ceinz-texto-sec); font-weight: 600; font-size: 13px; cursor: pointer;
 }
 .cred-tab--activa { background: var(--ceinz-invert); color: var(--ceinz-invert-texto); border-color: var(--ceinz-invert); }
-.cred-card-stage { display: flex; justify-content: center; }
-.cred-card {
-  width: 100%; max-width: 480px; aspect-ratio: 1.586 / 1;
-  border-radius: 16px; border: 1.5px solid var(--ceinz-borde);
-  background: var(--ceinz-fondo); color: var(--ceinz-texto);
-  box-shadow: var(--ceinz-sombra); padding: 18px 20px;
-  display: flex; flex-direction: column; justify-content: space-between;
-  position: relative; overflow: hidden;
-}
-.cred-card::before {
-  content: ""; position: absolute; top: -40%; right: -20%; width: 60%; height: 120%;
-  background: var(--ceinz-superficie); border-radius: 40%; pointer-events: none;
-}
-.cred-card > * { position: relative; z-index: 1; }
-.cred-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cred-card-logo { height: 28px; width: auto; max-width: 120px; object-fit: contain; }
-.cred-card-logo--oscuro { display: none; }
-html[data-tema="oscuro"] .cred-card-logo--claro { display: none; }
-html[data-tema="oscuro"] .cred-card-logo--oscuro { display: block; }
-.cred-card-tipo { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ceinz-texto-ter); }
-.cred-card-main { display: flex; gap: 16px; align-items: center; flex: 1; padding: 8px 0; }
-.cred-foto {
-  width: 88px; height: 110px; border-radius: 10px; border: 1.5px solid var(--ceinz-borde);
-  background: var(--ceinz-superficie); overflow: hidden; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-}
-.cred-foto-img { width: 100%; height: 100%; object-fit: cover; }
-.cred-foto-iniciales { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 800; color: var(--ceinz-texto-sec); }
-.cred-datos { flex: 1; min-width: 0; }
-.cred-nombre { font-family: 'Sora', sans-serif; font-size: clamp(14px, 2.2vw, 20px); font-weight: 800; color: var(--ceinz-texto); line-height: 1.2; margin-bottom: 4px; }
-.cred-codigo { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--ceinz-texto-sec); margin-bottom: 10px; }
-.cred-meta { font-size: 12px; color: var(--ceinz-texto-sec); margin: 2px 0; }
-.cred-meta-label { color: var(--ceinz-texto-ter); font-weight: 500; }
-.cred-card-fechas { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--ceinz-texto-ter); padding-top: 8px; border-top: 1px solid var(--ceinz-borde); }
-.cred-card-fechas strong { color: var(--ceinz-texto-sec); font-weight: 600; }
-.cred-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; color: var(--ceinz-texto-ter); padding-top: 8px; }
-.cred-card-foot-id { font-weight: 600; letter-spacing: 0.04em; color: var(--ceinz-texto-sec); }
+/* El diseño del carnet vive en base.css (compartido con la vista pública del login). */
+.cred-preview-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .cred-card--reverso .cred-reverso-body { flex: 1; display: flex; align-items: center; gap: 18px; padding: 10px 0; }
-.cred-qr-wrap { width: 120px; height: 120px; flex-shrink: 0; border: 1px solid var(--ceinz-borde); border-radius: 8px; padding: 6px; background: #fff; }
-.cred-qr-img { width: 100%; height: 100%; display: block; }
 .cred-reverso-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ceinz-texto-ter); margin-bottom: 4px; }
 .cred-reverso-codigo { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 800; color: var(--ceinz-texto); letter-spacing: 0.05em; margin-bottom: 8px; }
 .cred-reverso-nota { font-size: 11px; color: var(--ceinz-texto-sec); line-height: 1.5; }
-.cred-preview-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-@media (max-width: 600px) {
-  .cred-card { aspect-ratio: auto; min-height: 260px; padding: 16px; }
-  .cred-card-main { flex-direction: column; align-items: flex-start; }
-  .cred-foto { width: 80px; height: 100px; }
-  .cred-card-fechas { flex-direction: column; gap: 4px; }
-  .cred-card--reverso .cred-reverso-body { flex-direction: column; align-items: flex-start; }
-  .cred-qr-wrap { width: 140px; height: 140px; }
-}
 
 .cred-btn-nuevo { margin-left: auto; align-self: flex-end; }
 .cred-toast { margin-bottom: 12px; }
@@ -847,9 +801,4 @@ html[data-tema="oscuro"] .cred-card-logo--oscuro { display: block; }
 
 /* Cuentas */
 .tabla-sub { font-size: 11px; color: var(--ceinz-texto-ter); margin-top: 2px; }
-.cred-cuenta-vinculada { margin: 8px 0 10px; padding: 8px 10px; border: 1px solid var(--ceinz-borde); border-radius: 10px; background: var(--ceinz-fondo-suave, rgba(0,0,0,0.02)); }
-.cred-cuenta-label { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--ceinz-texto-ter); }
-.cred-cuenta-valor { font-size:13px; color:var(--ceinz-texto); font-weight:600; }
-.cred-cuenta-vinculada--none .cred-cuenta-valor { color: var(--ceinz-texto-sec); font-weight:500; }
-.cred-card--mejorada { box-shadow: 0 10px 28px rgba(0,0,0,0.10); }
-.cred-qr-caption { font-size:10px; color:var(--ceinz-texto-ter); text-align:center; margin-top:4px; }
+/* El resto del estilo del carnet está en base.css (compartido). */

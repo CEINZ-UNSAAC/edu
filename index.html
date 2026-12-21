@@ -39,11 +39,24 @@
     </form>
 
     <p class="login-nota">Acceso con credenciales registradas en el sistema.</p>
+    <p style="text-align:center;margin-top:8px;"><button type="button" id="btnVerCarnet" class="btn-enlace" style="font-size:12px;">Ver carnet virtual</button></p>
+    <div id="carnetPublicoModal" class="cred-modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+      <div class="cred-modal cred-modal--form" style="max-width:560px;">
+        <h3 class="panel-detalle-titulo">Carnet virtual</h3>
+        <p class="nota-ui" style="margin:-4px 0 12px;">Ingresa el código de la credencial para ver solo el carnet (sin datos de cuenta).</p>
+        <form id="formCarnetPublico">
+          <label class="campo"><span>Código de credencial</span><input id="carnetCodigo" maxlength="60" placeholder="CEINZ-EDU-0001" required autocomplete="off"></label>
+          <div class="form-acciones"><button type="submit" class="btn-primario btn-chico" id="btnBuscarCarnet">Buscar carnet</button><button type="button" class="btn-secundario btn-chico" id="btnCerrarCarnet">Cerrar</button></div>
+        </form>
+        <div id="carnetPublicoResultado" style="margin-top:14px;"></div>
+      </div>
+    </div>
   </main>
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/credenciales.js"></script>
   <script src="js/app.js"></script>
   <script>
     (function () {
@@ -52,6 +65,39 @@
       var btn = document.getElementById('btnIngresar');
       function showError(msg) { errorEl.textContent = msg || ''; errorEl.style.display = msg ? 'block' : 'none'; }
       showError('');
+
+      // vista pública del carnet virtual
+      var modalCarnet=document.getElementById('carnetPublicoModal');
+      var resultado=document.getElementById('carnetPublicoResultado');
+      function abrirCarnet(){ if(modalCarnet) modalCarnet.style.display='flex'; if(resultado) resultado.innerHTML=''; }
+      function cerrarCarnet(){ if(modalCarnet) modalCarnet.style.display='none'; }
+      var btnVer=document.getElementById('btnVerCarnet'); if(btnVer) btnVer.addEventListener('click',abrirCarnet);
+      var btnCerrar=document.getElementById('btnCerrarCarnet'); if(btnCerrar) btnCerrar.addEventListener('click',cerrarCarnet);
+      if(modalCarnet) modalCarnet.addEventListener('click',function(e){ if(e.target===modalCarnet) cerrarCarnet(); });
+      var formCarnet=document.getElementById('formCarnetPublico');
+      if(formCarnet) formCarnet.addEventListener('submit',async function(ev){
+        ev.preventDefault();
+        var out=document.getElementById('carnetPublicoResultado');
+        var btn=document.getElementById('btnBuscarCarnet');
+        var codigo=(document.getElementById('carnetCodigo').value||'').trim();
+        if(!codigo){ if(out) out.innerHTML='<p class="login-error">Ingresa un código.</p>'; return; }
+        if(btn){ btn.disabled=true; btn.textContent='Buscando...'; }
+        if(out) out.innerHTML='<p class="nota-ui">Buscando carnet...</p>';
+        try {
+          var resp=await window.CEINZApi.llamar('credentials.publicGet',{codigo:codigo});
+          if(!resp||!resp.ok) throw new Error((resp&&resp.error&&resp.error.message)||'No se encontró el carnet');
+          var c=resp.data.credential;
+          if(out){
+            out.innerHTML='<div class="cred-card-stage">'+
+              (window.CEINZCredenciales?window.CEINZCredenciales.cardHtml(c,{publica:true,sinEstado:true}):'')+
+              '</div><p class="nota-ui" style="text-align:center;margin-top:10px;">Carnet ilustrativo · QR de referencia.</p>';
+          }
+        } catch(e){
+          if(out) out.innerHTML='<p class="login-error">'+((e&&e.message)?e.message:'No se pudo consultar')+'</p>';
+        } finally {
+          if(btn){ btn.disabled=false; btn.textContent='Buscar carnet'; }
+        }
+      });
 
       // si ya hay sesión válida, ir al panel
       CEINZAuth.me().then(function (user) { if (user) CEINZAuth.goPanel(); }).catch(function () {});
