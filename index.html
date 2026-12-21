@@ -13,44 +13,54 @@
 </head>
 <body class="login-cuerpo login-cuerpo--con-fondo">
   <div class="login-fondo" aria-hidden="true"></div>
-  <main class="login-caja" aria-labelledby="loginTitulo">
-    <div class="login-logotipo">
-      <img class="login-logo-img login-logo-img--claro" src="assets/img/CEINZ.png" alt="CEINZ" width="1774" height="887">
-      <img class="login-logo-img login-logo-img--oscuro" src="assets/img/CEINZ_blanco.png" alt="" width="1774" height="887" aria-hidden="true">
-      <div class="login-logotipo-texto">
-        <span class="login-logotipo-nombre">CEINZ</span>
-        <span class="login-logotipo-sub">Educación</span>
+  <main class="login-shell" aria-labelledby="loginTitulo">
+    <!-- Lado izquierdo: acceso -->
+    <section class="login-panel login-panel--acceso">
+      <div class="login-logotipo">
+        <img class="login-logo-img login-logo-img--claro" src="assets/img/CEINZ.png" alt="CEINZ" width="1774" height="887">
+        <img class="login-logo-img login-logo-img--oscuro" src="assets/img/CEINZ_blanco.png" alt="" width="1774" height="887" aria-hidden="true">
+        <div class="login-logotipo-texto">
+          <span class="login-logotipo-nombre">CEINZ</span>
+          <span class="login-logotipo-sub">Educación</span>
+        </div>
       </div>
-    </div>
-    <h1 class="login-titulo" id="loginTitulo">Panel de gestión</h1>
-    <p class="login-sub">Ingresa con tu cuenta para acceder al panel.</p>
+      <h1 class="login-titulo" id="loginTitulo">Panel de gestión</h1>
+      <p class="login-sub">Ingresa con tu cuenta para ver tu carnet y acceder al panel.</p>
 
-    <form id="loginForm" class="login-form" novalidate>
-      <label class="campo">
-        <span>Usuario</span>
-        <input id="loginUsuario" name="usuario" type="text" autocomplete="username" required>
-      </label>
-      <label class="campo">
-        <span>Contraseña</span>
-        <input id="loginClave" name="clave" type="password" autocomplete="current-password" required>
-      </label>
-      <p id="loginError" class="login-error" role="status" aria-live="polite"></p>
-      <button type="submit" class="btn-primario btn-ancho" id="btnIngresar">Ingresar</button>
-    </form>
+      <form id="loginForm" class="login-form" novalidate>
+        <label class="campo">
+          <span>Usuario</span>
+          <input id="loginUsuario" name="usuario" type="text" autocomplete="username" required>
+        </label>
+        <label class="campo">
+          <span>Contraseña</span>
+          <input id="loginClave" name="clave" type="password" autocomplete="current-password" required>
+        </label>
+        <p id="loginError" class="login-error" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn-primario btn-ancho" id="btnIngresar">Ingresar</button>
+      </form>
 
-    <p class="login-nota">Acceso con credenciales registradas en el sistema.</p>
-    <p style="text-align:center;margin-top:8px;"><button type="button" id="btnVerCarnet" class="btn-enlace" style="font-size:12px;">Ver carnet virtual</button></p>
-    <div id="carnetPublicoModal" class="cred-modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
-      <div class="cred-modal cred-modal--form" style="max-width:560px;">
-        <h3 class="panel-detalle-titulo">Carnet virtual</h3>
-        <p class="nota-ui" style="margin:-4px 0 12px;">Ingresa el código de la credencial para ver solo el carnet (sin datos de cuenta).</p>
-        <form id="formCarnetPublico">
-          <label class="campo"><span>Código de credencial</span><input id="carnetCodigo" maxlength="60" placeholder="CEINZ-EDU-0001" required autocomplete="off"></label>
-          <div class="form-acciones"><button type="submit" class="btn-primario btn-chico" id="btnBuscarCarnet">Buscar carnet</button><button type="button" class="btn-secundario btn-chico" id="btnCerrarCarnet">Cerrar</button></div>
-        </form>
-        <div id="carnetPublicoResultado" style="margin-top:14px;"></div>
+      <p class="login-nota">Acceso con credenciales registradas en el sistema.</p>
+    </section>
+
+    <!-- Lado derecho: carnet de la cuenta autenticada -->
+    <section class="login-panel login-panel--carnet" aria-label="Carnet virtual">
+      <div class="login-carnet-cabecera">
+        <span class="hero-kicker">Carnet virtual</span>
+        <h2 class="login-carnet-titulo">Tu credencial</h2>
+        <p class="login-carnet-sub">Se muestra solo si tu cuenta tiene una credencial vinculada.</p>
       </div>
-    </div>
+      <div id="loginCarnet" class="login-carnet-stage">
+        <div class="login-carnet-vacio">
+          <div class="login-carnet-vacio-icono" aria-hidden="true">◻</div>
+          <p>Ingresa con tu usuario y contraseña para ver tu carnet.</p>
+        </div>
+      </div>
+      <div id="loginCarnetAcciones" class="login-carnet-acciones" style="display:none;">
+        <button type="button" class="btn-primario btn-ancho" id="btnIrPanel">Ingresar al panel</button>
+        <button type="button" class="btn-secundario btn-ancho" id="btnSalirCarnet">Cerrar sesión</button>
+      </div>
+    </section>
   </main>
 
   <script src="js/config.js"></script>
@@ -63,58 +73,66 @@
       var form = document.getElementById('loginForm');
       var errorEl = document.getElementById('loginError');
       var btn = document.getElementById('btnIngresar');
+      var stage = document.getElementById('loginCarnet');
+      var acciones = document.getElementById('loginCarnetAcciones');
+      var btnPanel = document.getElementById('btnIrPanel');
+      var btnSalir = document.getElementById('btnSalirCarnet');
       function showError(msg) { errorEl.textContent = msg || ''; errorEl.style.display = msg ? 'block' : 'none'; }
+
+      function mostrarCarnet(cred, user){
+        if (!stage || !acciones) return;
+        if (!cred) {
+          stage.innerHTML =
+            '<div class="login-carnet-vacio">'+
+              '<div class="login-carnet-vacio-icono" aria-hidden="true">◻</div>'+
+              '<p>Esta cuenta no tiene credencial vinculada'+(user&&user.role==='SUPERADMIN'?' (cuenta superadmin).':'.')+'</p>'+
+              '<p class="nota-ui">Solo se muestra el carnet de cuentas creadas desde una credencial.</p>'+
+            '</div>';
+          acciones.style.display='flex';
+          if(btnPanel) btnPanel.style.display='';
+          return;
+        }
+        stage.innerHTML = '<div class="cred-card-stage">'+
+          (window.CEINZCredenciales ? window.CEINZCredenciales.cardHtml(cred,{publica:true,sinEstado:true}) : '')+
+          '</div><p class="nota-ui" style="text-align:center;margin-top:10px;">Carnet de '+((user&&user.username)||'la cuenta')+' · QR ilustrativo.</p>';
+        acciones.style.display='flex';
+        if(btnPanel) btnPanel.style.display='';
+      }
+
       showError('');
 
-      // vista pública del carnet virtual
-      var modalCarnet=document.getElementById('carnetPublicoModal');
-      var resultado=document.getElementById('carnetPublicoResultado');
-      function abrirCarnet(){ if(modalCarnet) modalCarnet.style.display='flex'; if(resultado) resultado.innerHTML=''; }
-      function cerrarCarnet(){ if(modalCarnet) modalCarnet.style.display='none'; }
-      var btnVer=document.getElementById('btnVerCarnet'); if(btnVer) btnVer.addEventListener('click',abrirCarnet);
-      var btnCerrar=document.getElementById('btnCerrarCarnet'); if(btnCerrar) btnCerrar.addEventListener('click',cerrarCarnet);
-      if(modalCarnet) modalCarnet.addEventListener('click',function(e){ if(e.target===modalCarnet) cerrarCarnet(); });
-      var formCarnet=document.getElementById('formCarnetPublico');
-      if(formCarnet) formCarnet.addEventListener('submit',async function(ev){
-        ev.preventDefault();
-        var out=document.getElementById('carnetPublicoResultado');
-        var btn=document.getElementById('btnBuscarCarnet');
-        var codigo=(document.getElementById('carnetCodigo').value||'').trim();
-        if(!codigo){ if(out) out.innerHTML='<p class="login-error">Ingresa un código.</p>'; return; }
-        if(btn){ btn.disabled=true; btn.textContent='Buscando...'; }
-        if(out) out.innerHTML='<p class="nota-ui">Buscando carnet...</p>';
-        try {
-          var resp=await window.CEINZApi.llamar('credentials.publicGet',{codigo:codigo});
-          if(!resp||!resp.ok) throw new Error((resp&&resp.error&&resp.error.message)||'No se encontró el carnet');
-          var c=resp.data.credential;
-          if(out){
-            out.innerHTML='<div class="cred-card-stage">'+
-              (window.CEINZCredenciales?window.CEINZCredenciales.cardHtml(c,{publica:true,sinEstado:true}):'')+
-              '</div><p class="nota-ui" style="text-align:center;margin-top:10px;">Carnet ilustrativo · QR de referencia.</p>';
-          }
-        } catch(e){
-          if(out) out.innerHTML='<p class="login-error">'+((e&&e.message)?e.message:'No se pudo consultar')+'</p>';
-        } finally {
-          if(btn){ btn.disabled=false; btn.textContent='Buscar carnet'; }
-        }
-      });
+      // si ya hay sesión válida, mostrar su carnet (sin redirigir automáticamente)
+      CEINZAuth.me().then(function (user) {
+        if (user) mostrarCarnet(CEINZAuth.getCredencial(), user);
+      }).catch(function () {});
 
-      // si ya hay sesión válida, ir al panel
-      CEINZAuth.me().then(function (user) { if (user) CEINZAuth.goPanel(); }).catch(function () {});
+      if(btnPanel) btnPanel.addEventListener('click', function(){ CEINZAuth.goPanel(); });
+      if(btnSalir) btnSalir.addEventListener('click', async function(){
+        await CEINZAuth.logout();
+        mostrarCarnet(null, null);
+        showError('Sesión cerrada.');
+      });
 
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         showError('');
+        if (acciones) acciones.style.display='none';
         var u = (document.getElementById('loginUsuario').value || '').trim();
         var p = document.getElementById('loginClave').value || '';
         if (!u || !p) { showError('Ingresa usuario y contraseña.'); return; }
         btn.disabled = true; btn.textContent = 'Ingresando...';
         try {
-          await CEINZAuth.login(u, p);
-          CEINZAuth.goPanel();
+          var res = await CEINZAuth.login(u, p);
+          mostrarCarnet(res.credencial, res.user);
+          btn.textContent = 'Ingresar';
         } catch (err) {
+          if (stage) {
+            stage.innerHTML='<div class="login-carnet-vacio"><p class="login-error">'+((err&&err.message)?err.message:'No se pudo iniciar sesión.')+'</p></div>';
+          }
           showError(err && err.message ? err.message : 'No se pudo iniciar sesión.');
-          btn.disabled = false; btn.textContent = 'Ingresar';
+          btn.textContent = 'Ingresar';
+        } finally {
+          btn.disabled = false;
         }
       });
     })();

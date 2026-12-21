@@ -7,14 +7,20 @@
 
   var KEY_TOKEN = 'ceinz_token';
   var KEY_USER = 'ceinz_user';
+  var KEY_CRED = 'ceinz_credencial';
 
   function getToken() { try { return sessionStorage.getItem(KEY_TOKEN) || ''; } catch (e) { return ''; } }
   function getUser() { try { return JSON.parse(sessionStorage.getItem(KEY_USER) || 'null'); } catch (e) { return null; } }
-  function setSession(token, user) {
-    try { sessionStorage.setItem(KEY_TOKEN, token || ''); sessionStorage.setItem(KEY_USER, JSON.stringify(user || null)); } catch (e) {}
+  function getCredencial() { try { return JSON.parse(sessionStorage.getItem(KEY_CRED) || 'null'); } catch (e) { return null; } }
+  function setSession(token, user, credencial) {
+    try {
+      sessionStorage.setItem(KEY_TOKEN, token || '');
+      sessionStorage.setItem(KEY_USER, JSON.stringify(user || null));
+      sessionStorage.setItem(KEY_CRED, JSON.stringify(credencial || null));
+    } catch (e) {}
   }
   function clearSession() {
-    try { sessionStorage.removeItem(KEY_TOKEN); sessionStorage.removeItem(KEY_USER); } catch (e) {}
+    try { sessionStorage.removeItem(KEY_TOKEN); sessionStorage.removeItem(KEY_USER); sessionStorage.removeItem(KEY_CRED); } catch (e) {}
   }
 
   async function login(username, password) {
@@ -24,8 +30,8 @@
       throw new Error(msg);
     }
     var data = resp.data || {};
-    setSession(data.token, data.user);
-    return data.user;
+    setSession(data.token, data.user, data.credencial || null);
+    return { user: data.user, credencial: data.credencial || null };
   }
 
   async function me() {
@@ -33,7 +39,7 @@
     if (!token) return null;
     var resp = await window.CEINZApi.llamar('auth.me', {}, { token: token });
     if (resp && resp.ok && resp.data && resp.data.user) {
-      setSession(token, resp.data.user);
+      setSession(token, resp.data.user, resp.data.credencial || getCredencial());
       return resp.data.user;
     }
     clearSession();
@@ -55,7 +61,7 @@
     if (!token) { if (opts.redirect !== false) goLogin(); return null; }
     var resp = await window.CEINZApi.llamar('auth.me', {}, { token: token }).catch(function (e) { return { _netErr: e }; });
     if (resp && resp.ok && resp.data && resp.data.user) {
-      setSession(token, resp.data.user);
+      setSession(token, resp.data.user, resp.data.credencial || getCredencial());
       return resp.data.user;
     }
     // Solo cerrar sesión si el backend confirmó que no es válida.
@@ -73,7 +79,7 @@
   }
 
   window.CEINZAuth = {
-    getToken: getToken, getUser: getUser, login: login, logout: logout, me: me,
+    getToken: getToken, getUser: getUser, getCredencial: getCredencial, login: login, logout: logout, me: me,
     clearSession: clearSession, goPanel: goPanel, goLogin: goLogin, requireSession: requireSession
   };
 })();

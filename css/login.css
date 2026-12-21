@@ -69,3 +69,60 @@ html[data-tema="oscuro"] .login-logo-img--oscuro { display: block; }
 .login-sub { font-size: 14px; color: var(--ceinz-texto-sec); margin-bottom: 20px; line-height: 1.5; }
 .login-ir { margin-top: 8px; }
 .login-nota { margin-top: 20px; font-size: 12.5px; color: var(--ceinz-texto-ter); text-align: center; }
+
+/* Acceso + carnet, lado a lado */
+.login-shell {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: var(--ceinz-fondo);
+  border: 1px solid var(--ceinz-borde);
+  border-radius: 18px;
+  box-shadow: var(--ceinz-sombra);
+  overflow: hidden;
+}
+html[data-tema="oscuro"] .login-shell { background: rgba(0,0,0,0.78); }
+.login-panel {
+  padding: 30px 28px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.login-panel--acceso { border-right: 1px solid var(--ceinz-borde); }
+.login-panel--carnet {
+  background: var(--ceinz-superficie);
+  align-items: stretch;
+}
+html[data-tema="oscuro"] .login-panel--carnet { background: rgba(255,255,255,0.04); }
+.login-carnet-cabecera { margin-bottom: 16px; }
+.login-carnet-titulo {
+  font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800;
+  color: var(--ceinz-texto); margin: 4px 0 2px;
+}
+.login-carnet-sub { font-size: 12.5px; color: var(--ceinz-texto-sec); line-height: 1.5; margin: 0; }
+.login-carnet-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+}
+.login-carnet-vacio {
+  text-align: center;
+  color: var(--ceinz-texto-sec);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 20px;
+  border: 1px dashed var(--ceinz-borde);
+  border-radius: 14px;
+  width: 100%;
+}
+.login-carnet-vacio-icono { font-size: 34px; color: var(--ceinz-texto-ter); margin-bottom: 6px; }
+.login-carnet-acciones { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+@media (max-width: 760px) {
+  .login-shell { grid-template-columns: 1fr; max-width: 460px; }
+  .login-panel--acceso { border-right: none; border-bottom: 1px solid var(--ceinz-borde); }
+  .login-carnet-stage { min-height: 220px; }
+}
