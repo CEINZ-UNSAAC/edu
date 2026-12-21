@@ -51,9 +51,25 @@
 
   async function requireSession(opts) {
     opts = opts || {};
-    var user = await me().catch(function () { return null; });
-    if (!user && opts.redirect !== false) { goLogin(); return null; }
-    return user;
+    var token = getToken();
+    if (!token) { if (opts.redirect !== false) goLogin(); return null; }
+    var resp = await window.CEINZApi.llamar('auth.me', {}, { token: token }).catch(function (e) { return { _netErr: e }; });
+    if (resp && resp.ok && resp.data && resp.data.user) {
+      setSession(token, resp.data.user);
+      return resp.data.user;
+    }
+    // Solo cerrar sesión si el backend confirmó que no es válida.
+    var code = resp && resp.error && resp.error.code;
+    if (code === 'UNAUTHENTICATED') {
+      clearSession();
+      if (opts.redirect !== false) goLogin();
+      return null;
+    }
+    // Error de red/transitorio: no expulsar; usar usuario local si existe.
+    var local = getUser();
+    if (local) return local;
+    if (opts.redirect !== false) goLogin();
+    return null;
   }
 
   window.CEINZAuth = {
